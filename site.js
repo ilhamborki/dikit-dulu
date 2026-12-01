@@ -27,6 +27,7 @@ function renderHome(route) {
 }
 
 function renderLesson(lesson) {
+  const practice = lesson.practice;
   main.innerHTML = `<article class="lesson"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">Kembali ke daftar modul</a><p class="meta">${lesson.subject} · ${lesson.level}</p><h1>${lesson.title}</h1>
     <section><h2>Tujuan belajar</h2><p>${lesson.goal}</p></section>
     <section><h2>Materi singkat</h2>${lesson.material.map(text => `<p>${text}</p>`).join('')}</section>
@@ -35,8 +36,19 @@ function renderLesson(lesson) {
     ${lesson.pitfall ? `<aside class="example"><strong>Kesalahan umum</strong><p>${lesson.pitfall}</p></aside>` : ''}</section>
     ${lesson.audio ? `<section><h2>Dengarkan</h2><ul class="transcript" lang="${lesson.lang}">${lesson.audio.map(([label,line]) => `<li>${label} · ${line}</li>`).join('')}</ul><div class="audio">${lesson.audio.map(([label],i) => `<button type="button" data-audio="${i}">Putar ${label}</button>`).join('')}</div><p class="meta" id="audio-feedback" role="status">Audio sintetis mengikuti ketersediaan suara di browser.</p></section>` : ''}
     ${lesson.id === 'kimia' ? '<section><h2>Simulasi penyaringan</h2><div class="animation"><output class="demo-state" aria-live="polite">Pasir + air</output><p class="demo-text">Siapkan campuran yang akan dipisahkan.</p><button type="button" id="demo">Langkah berikutnya</button></div></section>' : ''}
+    ${practice ? `<section id="practice"><h2>Coba dulu</h2><fieldset class="question"><legend>${practice[0]}</legend><div class="audio">${practice[1].map((choice, i) => `<button type="button" data-practice="${i}" aria-pressed="false">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p></fieldset></section>` : ''}
     <section><h2>Latihan</h2><form>${lesson.quiz.map(([question, choices], i) => `<fieldset class="question"><legend>${i+1}. ${question}</legend>${choices.map((choice,j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${choice}</label>`).join('')}<p class="feedback"></p></fieldset>`).join('')}<button class="primary">Periksa jawaban</button><p role="status" id="score"></p></form></section>
   </article>`;
+  const activity = main.querySelector('#practice');
+  if (activity) {
+    const choices = activity.querySelectorAll('[data-practice]');
+    const feedback = activity.querySelector('[role="status"]');
+    for (const button of choices) button.addEventListener('click', () => {
+      const choice = Number(button.dataset.practice);
+      for (const option of choices) option.setAttribute('aria-pressed', String(option === button));
+      feedback.textContent = practice[2][choice] + (choice === practice[3] ? '' : ' Anda bisa mencoba lagi.');
+    });
+  }
   const form = main.querySelector('form');
   form.addEventListener('change', () => {
     if (!form.querySelector('#score').textContent) return;

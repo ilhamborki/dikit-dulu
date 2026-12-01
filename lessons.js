@@ -49,6 +49,19 @@ const workedExamples = {
   }
 };
 
+const practicePrompts = {
+  mandarin: ['Bayangkan suara Anda sedang naik. Mana yang cocok?', ['má', 'mà'], ['Tepat. Nada kedua naik dari pertengahan ke atas. Coba tirukan má.', 'Mà terdengar menurun dengan cepat. Coba pilih tanda yang miring ke atas.'], 0],
+  inggris: ['Teman baru berkata, “Nice to meet you!” Apa balasan Anda?', ['How are you?', 'Nice to meet you, too!'], ['Itu pertanyaan tentang kabar. Coba balas sapaan perkenalan dengan ungkapan yang sama.', 'Tepat. “Too” berarti “juga”, jadi Anda membalas bahwa Anda juga senang berkenalan.'], 1],
+  prancis: ['Anda bertemu guru untuk pertama kali pada siang hari. Apa yang Anda ucapkan?', ['Bonjour, je m’appelle Lina.', 'Au revoir, je m’appelle Lina.'], ['Tepat. “Bonjour” menyapa dengan sopan. Setelahnya Anda bisa menyebut nama.', '“Au revoir” dipakai untuk berpamitan. Coba gunakan sapaan pembuka.'], 0],
+  informatika: ['Ada 12 siswa dan 4 hari piket. Bagaimana membagi kelompok sama besar?', ['Buat 3 kelompok berisi 4 siswa', 'Buat 4 kelompok berisi 3 siswa'], ['Ada satu hari yang tidak kebagian kelompok. Mulailah dari jumlah hari.', 'Tepat. Satu kelompok per hari, masing-masing 12 ÷ 4 = 3 siswa.'], 1],
+  ekonomi: ['Anda memilih belajar. Alternatif terbaiknya bekerja satu jam dengan upah Rp25.000, lalu menonton. Apa biaya peluangnya?', ['Upah Rp25.000 yang dilepas', 'Upah ditambah nilai waktu menonton'], ['Tepat. Bekerja adalah alternatif terbaik yang Anda lepaskan.', 'Waktu menonton juga dilepas, tetapi biaya peluang hanya menghitung alternatif terbaik.'], 0],
+  matematika: ['Anda mulai dengan 5 kartu dan jumlahnya berlipat dua setiap putaran. Berapa setelah tiga putaran?', ['30 kartu', '40 kartu'], ['Coba kalikan 5 dengan 2 pada setiap putaran. Jumlahnya tidak bertambah dengan kelipatan tetap.', 'Tepat. Urutannya 5 → 10 → 20 → 40, atau 5 × 2³.'], 1],
+  biologi: ['Dua varietas mangga berasal dari spesies yang sama. Apa yang sedang Anda bandingkan?', ['Keanekaragaman gen', 'Keanekaragaman spesies'], ['Tepat. Variasi sifat terjadi di dalam satu spesies.', 'Keanekaragaman spesies membandingkan spesies berbeda. Dalam contoh ini spesiesnya sama.'], 0],
+  fisika: ['Ujung kiri benda ada di 3,0 cm dan ujung kanan di 7,5 cm. Berapa panjang benda?', ['7,5 cm', '4,5 cm'], ['7,5 cm adalah posisi ujung kanan. Kurangi dengan posisi awal benda.', 'Tepat. Panjang = 7,5 cm − 3,0 cm = 4,5 cm.'], 1],
+  kimia: ['Anda ingin mengambil garam yang sudah larut dalam air. Mana yang dipilih?', ['Penguapan', 'Penyaringan'], ['Tepat. Air menguap dan garam tertinggal.', 'Garam terlarut ikut melewati penyaring biasa. Pilih cara yang menghilangkan airnya.'], 0]
+};
+
 for (const lesson of lessons) {
   if (workedExamples[lesson.id]) Object.assign(lesson, workedExamples[lesson.id]);
+  if (practicePrompts[lesson.id]) lesson.practice = practicePrompts[lesson.id];
 }
