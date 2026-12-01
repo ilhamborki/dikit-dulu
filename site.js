@@ -4,15 +4,34 @@ const ready = {bahasa:['Pemula','Menengah','Lanjutan'],sma:['Kelas 10','Kelas 11
 const languageLessons = lessons.filter(lesson => lesson.audio);
 const schoolLessons = lessons.filter(lesson => !lesson.audio);
 const toneDirections = ['Tinggi dan datar', 'Naik', 'Turun lalu naik', 'Turun tajam'];
+const toneLines = ['M4 8H36', 'M4 25Q22 24 36 6', 'M4 11Q20 38 36 13', 'M4 6L36 27'];
+const progressKey = 'dikit-dulu-progress-v1';
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(progressKey)) || {}; } catch {}
+function saveProgress(id, finished) {
+  progress = recordProgress(progress, id, finished);
+  try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch {}
+}
+function progressLabel(id) {
+  if (progress.status?.[id] === 'done') return 'Kuis selesai';
+  if (progress.status?.[id] === 'started') return 'Sedang dipelajari';
+  return 'Belum mulai';
+}
+function resumeCard() {
+  const last = lessons.find(lesson => lesson.id === progress.last);
+  if (!last) return '';
+  const done = progress.status?.[last.id] === 'done';
+  return `<section class="resume" aria-labelledby="resume-title"><div><h2 id="resume-title">${done ? 'Terakhir dipelajari' : 'Lanjut belajar'}</h2><p>${last.subject} · ${last.title}</p></div><a class="resume-action" href="#modul/${last.id}">${done ? 'Buka ulang modul' : 'Buka modul terakhir'}</a></section>`;
+}
 const entryLinks = '<div class="entry-links"><a class="entry language" href="#bahasa"><strong>Belajar Bahasa</strong><span>Mandarin, Inggris, dan Prancis</span></a><a class="entry school" href="#sma"><strong>Materi SMA</strong><span>Informatika, Matematika, Fisika, dan lainnya</span></a></div>';
-const cards = collection => collection.map(lesson => `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3>${lesson.title}</h3><p>${lesson.goal}</p><a href="#modul/${lesson.id}">Buka modul<span class="sr-label">: ${lesson.title}</span></a></article>`).join('');
+const cards = collection => collection.map(lesson => `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3><a href="#modul/${lesson.id}">${lesson.title}</a></h3><p>${lesson.goal}</p><p class="meta module-status">${progressLabel(lesson.id)}</p></article>`).join('');
 
 function renderHome(route) {
   const group = Object.hasOwn(ready, route) ? route : '';
   const groups = group ? [group] : ['bahasa','sma'];
   const headingTag = group ? 'h1' : 'h2';
-  main.innerHTML = `${group ? '' : '<section class="hero"><h1>Satu topik tiap kali.</h1><p>Belajar bahasa dan materi SMA dengan contoh singkat dan latihan yang langsung dibahas.</p>' + entryLinks + '</section>'}
-    ${groups.map(key => `<section class="section"><${headingTag}>${key === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</${headingTag}><div class="filters" role="group" aria-label="Pilih tingkat">${ready[key].map((label,i) => `<button type="button" aria-pressed="${i === 0}" data-level="${label}">${label}</button>`).join('')}</div><p class="meta" role="status" data-status></p><div class="grid" data-grid="${key}">${cards(key === 'bahasa' ? languageLessons : schoolLessons)}</div></section>`).join('')}`;
+  main.innerHTML = `${group ? '' : '<section class="hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran, coba latihan, dan lihat alasannya.</p></section>' + resumeCard() + entryLinks}
+    ${groups.filter(() => group).map(key => `<section class="section"><${headingTag}>${key === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</${headingTag}><div class="filters" role="group" aria-label="${key === 'bahasa' ? 'Pilih tingkat' : 'Pilih kelas'}">${ready[key].map((label,i) => `<button type="button" aria-pressed="${i === 0}" data-level="${label}">${label}</button>`).join('')}</div><p class="meta" role="status" data-status></p><div class="grid" data-grid="${key}">${cards(key === 'bahasa' ? languageLessons : schoolLessons)}</div></section>`).join('')}`;
   for (const section of main.querySelectorAll('.section')) {
     section.querySelector('.filters').addEventListener('click', event => {
       const button = event.target.closest('button');
@@ -30,17 +49,40 @@ function renderHome(route) {
 
 function renderLesson(lesson) {
   const practice = lesson.practice;
+  const ruler = lesson.id === 'fisika' ? `<section class="ruler"><h2>Geser posisi pita</h2><p>Ubah posisi ujung kiri atau kanan dan amati panjangnya.</p><svg viewBox="0 0 420 84" aria-hidden="true"><rect x="20" y="39" width="380" height="38" rx="5" fill="#e7f3ec"/><g fill="#17392f" stroke="none" text-anchor="middle" font-size="12">${Array.from({length: 9}, (_, i) => `<path d="M${20 + i*47.5} 39v13" stroke="#17392f"/><text x="${20 + i*47.5}" y="69">${i}</text>`).join('')}</g><rect data-tape y="13" height="14" rx="3" fill="#21563e"/></svg><div class="ruler-controls"><label>Ujung kiri <span data-left></span><input aria-label="Ujung kiri" type="range" data-start min="0" max="54" value="20"></label><label>Ujung kanan <span data-right></span><input aria-label="Ujung kanan" type="range" data-end min="20" max="80" value="54"></label></div><output data-length></output></section>` : '';
   main.innerHTML = `<article class="lesson"><nav class="trail" aria-label="Lokasi modul"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">${lesson.audio ? 'Bahasa' : 'Materi SMA'}</a><span aria-hidden="true">/</span><span>${lesson.level}</span><span aria-hidden="true">/</span><span class="subject-tag ${lesson.audio ? 'language' : 'school'}">${lesson.subject}</span></nav><h1>${lesson.title}</h1>
     <section><h2>Tujuan belajar</h2><p>${lesson.goal}</p></section>
     <section><h2>Materi singkat</h2>${lesson.material.map(text => `<p>${text}</p>`).join('')}</section>
     <section><h2>Contoh langkah demi langkah</h2><p class="example">${lesson.example}</p>${lesson.id === 'fisika' ? '<img class="diagram" src="penggaris.svg" alt="Pita mulai dari 2,0 cm dan berakhir di 5,4 cm pada penggaris.">' : ''}
     ${lesson.steps ? `<ol>${lesson.steps.map(step => `<li><p>${step}</p></li>`).join('')}</ol>` : ''}
     ${lesson.pitfall ? `<aside class="example"><strong>Kesalahan umum</strong><p>${lesson.pitfall}</p></aside>` : ''}</section>
-    ${lesson.audio ? `<section><h2>Dengarkan contoh</h2><ul class="listening">${lesson.audio.map(([label,line],i) => `<li><div><strong lang="${lesson.lang}">${line}</strong><span>${lesson.id === 'mandarin' ? `<span lang="zh-Latn">${label}</span> · ${toneDirections[i]}` : label}</span></div><button type="button" data-audio="${i}" aria-label="Putar ${label}">Putar</button></li>`).join('')}</ul><p class="meta" id="audio-feedback" role="status">Audio sintetis mengikuti ketersediaan suara di browser.</p></section>` : ''}
+    ${ruler}
+    ${lesson.audio ? `<section><h2>Dengarkan contoh</h2><ul class="listening ${lesson.id === 'mandarin' ? 'tone-grid' : ''}">${lesson.audio.map(([label,line],i) => `<li><div><strong lang="${lesson.lang}">${line}</strong><span>${lesson.id === 'mandarin' ? `<span lang="zh-Latn">${label}</span> · ${toneDirections[i]}` : label}</span></div>${lesson.id === 'mandarin' ? `<svg viewBox="0 0 40 32" aria-hidden="true"><path d="${toneLines[i]}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></svg>` : ''}<button type="button" data-audio="${i}" aria-label="Putar ${label}">Putar</button></li>`).join('')}</ul><p class="meta" id="audio-feedback" role="status">Audio sintetis mengikuti ketersediaan suara di browser.</p></section>` : ''}
     ${lesson.id === 'kimia' ? '<section><h2>Simulasi penyaringan</h2><div class="animation"><output class="demo-state" aria-live="polite">Pasir + air</output><p class="demo-text">Siapkan campuran yang akan dipisahkan.</p><button type="button" id="demo">Langkah berikutnya</button></div></section>' : ''}
     ${practice ? `<section id="practice"><h2>Coba dulu</h2>${lesson.id === 'fisika' ? '<img class="diagram" src="latihan-penggaris.svg" alt="Pita menutupi skala penggaris dari 3,0 sampai 7,5 sentimeter.">' : ''}<fieldset class="question"><legend>${practice[0]}</legend><div class="audio">${practice[1].map((choice, i) => `<button type="button" data-practice="${i}" aria-pressed="false">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p><button type="button" data-continue hidden>Lanjut ke kuis</button></fieldset></section>` : ''}
     <section><h2 id="quiz-heading" tabindex="-1">Kuis</h2><form>${lesson.quiz.map(([question, choices], i) => `<fieldset class="question"><legend>${i+1}. ${question}</legend>${choices.map((choice,j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${choice}</label>`).join('')}<p class="feedback"></p></fieldset>`).join('')}<button class="primary">Periksa jawaban</button><p role="status" id="score"></p></form></section>
   </article>`;
+  if (ruler) {
+    const demo = main.querySelector('.ruler');
+    const start = demo.querySelector('[data-start]');
+    const end = demo.querySelector('[data-end]');
+    const showCm = value => (value / 10).toLocaleString('id-ID', {minimumFractionDigits:1}) + ' cm';
+    function updateRuler() {
+      const position = measureTape(Number(start.value), Number(end.value));
+      start.max = position.end;
+      end.min = position.start;
+      demo.querySelector('[data-left]').textContent = showCm(position.start);
+      demo.querySelector('[data-right]').textContent = showCm(position.end);
+      start.setAttribute('aria-valuetext', showCm(position.start));
+      end.setAttribute('aria-valuetext', showCm(position.end));
+      const tape = demo.querySelector('[data-tape]');
+      tape.setAttribute('x', 20 + position.start * 4.75);
+      tape.setAttribute('width', position.length * 4.75);
+      demo.querySelector('[data-length]').textContent = showCm(position.end) + ' − ' + showCm(position.start) + ' = ' + showCm(position.length);
+    }
+    demo.addEventListener('input', updateRuler);
+    updateRuler();
+  }
   const activity = main.querySelector('#practice');
   if (activity) {
     const choices = activity.querySelectorAll('[data-practice]');
@@ -73,6 +115,7 @@ function renderLesson(lesson) {
       feedback.textContent = (right ? 'Benar. ' : 'Belum tepat. ') + explanation;
     });
     main.querySelector('#score').textContent = `Skor: ${score} dari ${lesson.quiz.length} benar.`;
+    saveProgress(lesson.id, true);
   });
   if (lesson.audio) {
     const status = main.querySelector('#audio-feedback');
@@ -125,7 +168,10 @@ function render() {
     if (link.dataset.nav === section) link.setAttribute('aria-current', lesson ? 'location' : 'page');
     else link.removeAttribute('aria-current');
   }
-  if (lesson) renderLesson(lesson);
+  if (lesson) {
+    saveProgress(lesson.id);
+    renderLesson(lesson);
+  }
   else if (route.startsWith('modul/')) main.innerHTML = '<section class="section"><h1>Modul belum ditemukan</h1><p><a href="#beranda">Kembali ke beranda</a></p></section>';
   else renderHome(route);
   document.title = lesson ? lesson.title + ' · Dikit Dulu' : 'Dikit Dulu';

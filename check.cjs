@@ -2,6 +2,20 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('ruler uses distance between endpoints and keeps handles in order', () => {
+  const path = require('node:path').join(__dirname, 'learning.js');
+  assert.ok(fs.existsSync(path), 'learning interactions missing');
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path, 'utf8'), context);
+  assert.equal(vm.runInContext('measureTape(20, 54).length', context), 34);
+  assert.equal(vm.runInContext('measureTape(70, 40).start', context), 40);
+});
+test('finishing a module preserves completion when it is reopened', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  assert.equal(vm.runInContext("recordProgress(recordProgress({}, 'fisika', true), 'fisika').status.fisika", context), 'done');
+  assert.equal(vm.runInContext("recordProgress({}, 'mandarin').last", context), 'mandarin');
+});
 test('nine starter lessons have unique links and a valid quiz', () => {
   const path = require('node:path').join(__dirname, 'lessons.js');
   assert.ok(fs.existsSync(path), 'lesson catalog is missing');
