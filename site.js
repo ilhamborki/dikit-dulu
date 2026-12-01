@@ -4,13 +4,14 @@ const ready = {bahasa:['Pemula','Menengah','Lanjutan'],sma:['Kelas 10','Kelas 11
 const languageLessons = lessons.filter(lesson => lesson.audio);
 const schoolLessons = lessons.filter(lesson => !lesson.audio);
 const toneDirections = ['Tinggi dan datar', 'Naik', 'Turun lalu naik', 'Turun tajam'];
+const entryLinks = '<div class="entry-links"><a class="entry language" href="#bahasa"><strong>Belajar Bahasa</strong><span>Mandarin, Inggris, dan Prancis</span></a><a class="entry school" href="#sma"><strong>Materi SMA</strong><span>Informatika, Matematika, Fisika, dan lainnya</span></a></div>';
 const cards = collection => collection.map(lesson => `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3>${lesson.title}</h3><p>${lesson.goal}</p><a href="#modul/${lesson.id}">Buka modul<span class="sr-label">: ${lesson.title}</span></a></article>`).join('');
 
 function renderHome(route) {
   const group = Object.hasOwn(ready, route) ? route : '';
   const groups = group ? [group] : ['bahasa','sma'];
   const headingTag = group ? 'h1' : 'h2';
-  main.innerHTML = `${group ? '' : '<section class="hero"><span class="eyebrow">Dikit Dulu</span><h1>Satu topik tiap kali.</h1><p>Belajar bahasa dan materi SMA dengan contoh singkat dan latihan yang langsung dibahas.</p><a href="#bahasa">Pilih pelajaran</a></section>'}
+  main.innerHTML = `${group ? '' : '<section class="hero"><h1>Satu topik tiap kali.</h1><p>Belajar bahasa dan materi SMA dengan contoh singkat dan latihan yang langsung dibahas.</p>' + entryLinks + '</section>'}
     ${groups.map(key => `<section class="section"><${headingTag}>${key === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</${headingTag}><div class="filters" role="group" aria-label="Pilih tingkat">${ready[key].map((label,i) => `<button type="button" aria-pressed="${i === 0}" data-level="${label}">${label}</button>`).join('')}</div><p class="meta" role="status" data-status></p><div class="grid" data-grid="${key}">${cards(key === 'bahasa' ? languageLessons : schoolLessons)}</div></section>`).join('')}`;
   for (const section of main.querySelectorAll('.section')) {
     section.querySelector('.filters').addEventListener('click', event => {
@@ -29,7 +30,7 @@ function renderHome(route) {
 
 function renderLesson(lesson) {
   const practice = lesson.practice;
-  main.innerHTML = `<article class="lesson"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">Kembali ke daftar modul</a><p class="meta">${lesson.subject} · ${lesson.level}</p><h1>${lesson.title}</h1>
+  main.innerHTML = `<article class="lesson"><nav class="trail" aria-label="Lokasi modul"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">${lesson.audio ? 'Bahasa' : 'Materi SMA'}</a><span aria-hidden="true">/</span><span>${lesson.level}</span><span aria-hidden="true">/</span><span class="subject-tag ${lesson.audio ? 'language' : 'school'}">${lesson.subject}</span></nav><h1>${lesson.title}</h1>
     <section><h2>Tujuan belajar</h2><p>${lesson.goal}</p></section>
     <section><h2>Materi singkat</h2>${lesson.material.map(text => `<p>${text}</p>`).join('')}</section>
     <section><h2>Contoh langkah demi langkah</h2><p class="example">${lesson.example}</p>${lesson.id === 'fisika' ? '<img class="diagram" src="penggaris.svg" alt="Pita mulai dari 2,0 cm dan berakhir di 5,4 cm pada penggaris.">' : ''}
@@ -49,8 +50,10 @@ function renderLesson(lesson) {
     for (const button of choices) button.addEventListener('click', () => {
       const choice = Number(button.dataset.practice);
       for (const option of choices) option.setAttribute('aria-pressed', String(option === button));
-      feedback.textContent = practice[2][choice] + (choice === practice[3] ? '' : ' Anda bisa mencoba lagi.');
-      next.hidden = choice !== practice[3];
+      const correct = choice === practice[3];
+      feedback.dataset.result = correct ? 'correct' : 'retry';
+      feedback.textContent = correct ? practice[2][choice] : 'Coba lagi. ' + practice[2][choice];
+      next.hidden = !correct;
     });
   }
   const form = main.querySelector('form');
@@ -117,6 +120,11 @@ function render() {
   window.speechSynthesis?.cancel();
   const route = location.hash.slice(1);
   const lesson = lessons.find(item => route === 'modul/' + item.id);
+  const section = lesson ? (lesson.audio ? 'bahasa' : 'sma') : Object.hasOwn(ready, route) ? route : 'beranda';
+  for (const link of document.querySelectorAll('[data-nav]')) {
+    if (link.dataset.nav === section) link.setAttribute('aria-current', lesson ? 'location' : 'page');
+    else link.removeAttribute('aria-current');
+  }
   if (lesson) renderLesson(lesson);
   else if (route.startsWith('modul/')) main.innerHTML = '<section class="section"><h1>Modul belum ditemukan</h1><p><a href="#beranda">Kembali ke beranda</a></p></section>';
   else renderHome(route);
