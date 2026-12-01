@@ -1,0 +1,115 @@
+'use strict';
+const main = document.querySelector('#main');
+const ready = {bahasa:['Pemula','Menengah','Lanjutan'],sma:['Kelas 10','Kelas 11','Kelas 12']};
+const languageLessons = lessons.filter(lesson => lesson.audio);
+const schoolLessons = lessons.filter(lesson => !lesson.audio);
+const cards = collection => collection.map(lesson => `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3>${lesson.title}</h3><p>${lesson.goal}</p><a href="#modul/${lesson.id}">Buka modul<span class="sr-label">: ${lesson.title}</span></a></article>`).join('');
+
+function renderHome(route) {
+  const group = Object.hasOwn(ready, route) ? route : '';
+  const groups = group ? [group] : ['bahasa','sma'];
+  const headingTag = group ? 'h1' : 'h2';
+  main.innerHTML = `${group ? '' : '<section class="hero"><span class="eyebrow">Dikit Dulu</span><h1>Satu topik tiap kali.</h1><p>Belajar bahasa dan materi SMA dengan contoh singkat dan latihan yang langsung dibahas.</p><a href="#bahasa">Pilih pelajaran</a></section>'}
+    ${groups.map(key => `<section class="section"><${headingTag}>${key === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</${headingTag}><div class="filters" role="group" aria-label="Pilih tingkat">${ready[key].map((label,i) => `<button type="button" aria-pressed="${i === 0}" data-level="${label}">${label}</button>`).join('')}</div><p class="meta" role="status" data-status></p><div class="grid" data-grid="${key}">${cards(key === 'bahasa' ? languageLessons : schoolLessons)}</div></section>`).join('')}`;
+  for (const section of main.querySelectorAll('.section')) {
+    section.querySelector('.filters').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      for (const item of section.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button));
+      const grid = section.querySelector('[data-grid]');
+      const collection = grid.dataset.grid === 'bahasa' ? languageLessons : schoolLessons;
+      const filtered = collection.filter(lesson => lesson.level === button.dataset.level);
+      const hasAdvancedMath = grid.dataset.grid === 'sma' && button.dataset.level !== 'Kelas 10';
+      section.querySelector('[data-status]').textContent = filtered.length ? `${filtered.length} modul tersedia.` : 'Modul untuk tingkat ini belum terbit.';
+      grid.innerHTML = cards(filtered) + (hasAdvancedMath ? `<article class="card"><p class="meta">${button.dataset.level} · Mata pelajaran pilihan</p><h3>Matematika Tingkat Lanjut</h3><p>Modul dalam rencana.</p></article>` : '');
+    });
+  }
+}
+
+function renderLesson(lesson) {
+  main.innerHTML = `<article class="lesson"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">Kembali ke daftar modul</a><p class="meta">${lesson.subject} · ${lesson.level}</p><h1>${lesson.title}</h1>
+    <section><h2>Tujuan belajar</h2><p>${lesson.goal}</p></section>
+    <section><h2>Materi singkat</h2>${lesson.material.map(text => `<p>${text}</p>`).join('')}</section>
+    <section><h2>Contoh</h2><p class="example">${lesson.example}</p>${lesson.id === 'fisika' ? '<img class="diagram" src="penggaris.svg" alt="Pita mulai dari 2,0 cm dan berakhir di 5,4 cm pada penggaris.">' : ''}</section>
+    ${lesson.audio ? `<section><h2>Dengarkan</h2><ul class="transcript" lang="${lesson.lang}">${lesson.audio.map(([label,line]) => `<li>${label} · ${line}</li>`).join('')}</ul><div class="audio">${lesson.audio.map(([label],i) => `<button type="button" data-audio="${i}">Putar ${label}</button>`).join('')}</div><p class="meta" id="audio-feedback" role="status">Audio sintetis mengikuti ketersediaan suara di browser.</p></section>` : ''}
+    ${lesson.id === 'kimia' ? '<section><h2>Simulasi penyaringan</h2><div class="animation"><output class="demo-state" aria-live="polite">Pasir + air</output><p class="demo-text">Siapkan campuran yang akan dipisahkan.</p><button type="button" id="demo">Langkah berikutnya</button></div></section>' : ''}
+    <section><h2>Latihan</h2><form>${lesson.quiz.map(([question, choices], i) => `<fieldset class="question"><legend>${i+1}. ${question}</legend>${choices.map((choice,j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${choice}</label>`).join('')}<p class="feedback"></p></fieldset>`).join('')}<button class="primary">Periksa jawaban</button><p role="status" id="score"></p></form></section>
+  </article>`;
+  const form = main.querySelector('form');
+  form.addEventListener('change', () => {
+    if (!form.querySelector('#score').textContent) return;
+    form.querySelector('#score').textContent = '';
+    for (const feedback of form.querySelectorAll('.feedback')) feedback.textContent = '';
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    let score = 0;
+    form.querySelectorAll('.feedback').forEach((feedback,i) => {
+      const [, , correct, explanation] = lesson.quiz[i];
+      const right = answers.get('q' + i) === String(correct);
+      if (right) score++;
+      feedback.textContent = (right ? 'Benar. ' : 'Belum tepat. ') + explanation;
+    });
+    main.querySelector('#score').textContent = `Skor: ${score} dari ${lesson.quiz.length} benar.`;
+  });
+  if (lesson.audio) {
+    const status = main.querySelector('#audio-feedback');
+    for (const button of main.querySelectorAll('[data-audio]')) button.addEventListener('click', () => {
+      if (!window.speechSynthesis) {
+        status.textContent = 'Audio sintetis tidak tersedia di browser ini. Gunakan transkrip di atas.';
+        return;
+      }
+      const speech = new SpeechSynthesisUtterance(lesson.audio[Number(button.dataset.audio)][1]);
+      speech.lang = lesson.lang;
+      speech.rate = 0.82;
+      const voices = speechSynthesis.getVoices();
+      const voice = voices.find(item => item.lang.toLowerCase() === lesson.lang.toLowerCase()) ??
+        voices.find(item => item.lang.toLowerCase().split('-')[0] === lesson.lang.split('-')[0]);
+      if (voices.length && !voice) {
+        status.textContent = 'Suara untuk bahasa ini belum tersedia di perangkat. Gunakan transkrip di atas.';
+        return;
+      }
+      if (voice) speech.voice = voice;
+      speech.onerror = event => {
+        if (!['canceled','interrupted'].includes(event.error)) status.textContent = 'Audio gagal diputar. Gunakan transkrip di atas.';
+      };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(speech);
+    });
+  }
+  const demo = main.querySelector('#demo');
+  if (demo) {
+    const steps = [
+      ['Pasir + air','Siapkan campuran yang akan dipisahkan.'],
+      ['Campuran → penyaring','Tuang campuran melalui penyaring.'],
+      ['Pasir tertahan · Air lolos','Pasir tertahan sebagai residu. Air yang lolos disebut filtrat.']
+    ];
+    let step = 0;
+    demo.addEventListener('click', () => {
+      step = (step + 1) % steps.length;
+      main.querySelector('.demo-state').textContent = steps[step][0];
+      main.querySelector('.demo-text').textContent = steps[step][1];
+      demo.textContent = step === steps.length - 1 ? 'Ulangi simulasi' : 'Langkah berikutnya';
+    });
+  }
+}
+
+function render() {
+  window.speechSynthesis?.cancel();
+  const route = location.hash.slice(1);
+  const lesson = lessons.find(item => route === 'modul/' + item.id);
+  if (lesson) renderLesson(lesson);
+  else if (route.startsWith('modul/')) main.innerHTML = '<section class="section"><h1>Modul belum ditemukan</h1><p><a href="#beranda">Kembali ke beranda</a></p></section>';
+  else renderHome(route);
+  document.title = lesson ? lesson.title + ' · Dikit Dulu' : 'Dikit Dulu';
+  const heading = main.querySelector('h1,h2');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
+}
+
+window.addEventListener('hashchange', render);
+render();
