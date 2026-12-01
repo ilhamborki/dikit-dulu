@@ -9,3 +9,46 @@ const lessons = [
   {id:'fisika', subject:'Fisika', level:'Kelas 10', title:'Pengukuran, satuan, dan ketelitian', goal:'Membaca skala dan menghitung panjang dari dua posisi.', material:['Hasil pengukuran memerlukan angka dan satuan. Pada penggaris dengan sepuluh pembagian per sentimeter, jarak antar garis kecil adalah 1 mm.','Jika benda tidak bermula di angka nol, hitung panjang dengan mengurangi posisi akhir dengan posisi awal.'], example:'Sebuah benda dimulai di 2,0 cm dan berakhir di 5,4 cm. Panjangnya 5,4 − 2,0 = 3,4 cm.', quiz:[['Benda terbentang dari 1,2 cm sampai 4,8 cm. Berapa panjangnya?',['4,8 cm','6,0 cm','3,6 cm'],2,'Panjang = posisi akhir − posisi awal = 3,6 cm.'],['Satu sentimeter dibagi menjadi sepuluh bagian. Berapa jarak tiap garis kecil?',['1 mm','10 mm','0,1 mm'],0,'Satu sentimeter sama dengan sepuluh milimeter.']]},
   {id:'kimia', subject:'Kimia', level:'Kelas 10', title:'Zat murni dan campuran', goal:'Membedakan zat murni dari campuran dan memilih cara pemisahan sederhana.', material:['Zat murni memiliki komposisi tetap, contohnya air murni. Campuran tersusun dari lebih dari satu zat dan komposisinya dapat berubah.','Penyaringan menahan partikel padat yang tidak larut. Penguapan pelarut dapat membantu memperoleh kembali zat terlarut yang tertinggal.'], example:'Campuran pasir dan air bisa disaring. Untuk mengambil garam dari larutan garam, air dapat diuapkan sehingga garam tertinggal.', quiz:[['Bagaimana memisahkan pasir dari air?',['Penyaringan','Pembekuan garam','Penambahan gula'],0,'Pasir tidak larut dan tertahan oleh penyaring.'],['Mengapa air garam termasuk campuran?',['Karena selalu berwarna','Karena kadar garamnya bisa berbeda','Karena hanya berisi satu zat'],1,'Perbandingan garam dan air dapat berubah.']]}
 ];
+
+const workedExamples = {
+  mandarin: {
+    steps: ['Ucapkan mā dengan suara tinggi dan rata. Gunakan sebagai pembanding.', 'Coba má. Mulai lebih rendah, lalu naikkan suara. Bandingkan dengan mà, yang dimulai tinggi lalu jatuh cepat.', 'Ucapkan mǎ sendirian. Turunkan suara sampai rendah, lalu naikkan sedikit. Dengarkan ulang keempat contoh sambil melihat tanda nadanya.'],
+    pitfall: 'Nada berkaitan dengan tinggi suara. Mengucapkan má lebih keras sambil menjaga suara tetap rata belum menghasilkan nada kedua.'
+  },
+  inggris: {
+    steps: ['Mulai dengan “Hi” (Hai).', 'Sebut nama dengan “I’m Rani” (Saya Rani). Jika ingin menanyakan nama lawan bicara, tambahkan “What’s your name?” (Siapa namamu?).', 'Tutup dengan “Nice to meet you” (Senang berkenalan). Jika frasa itu diucapkan lebih dulu oleh lawan bicara, jawab “Nice to meet you, too.”'],
+    pitfall: '“How are you?” menanyakan kabar. Untuk menanyakan nama, gunakan “What’s your name?”'
+  },
+  prancis: {
+    steps: ['Saat menyapa guru pada siang hari, pilih “Bonjour”.', 'Tambahkan “je m’appelle” (nama saya) diikuti nama Anda. Dengarkan frasa itu sebagai satu kesatuan.', 'Jika orang lain menyebut namanya, balas dengan “Enchanté !” (Senang berkenalan). Bentuk tulis “Enchantée” juga diucapkan sama.'],
+    pitfall: '“Au revoir” dipakai saat berpisah. Untuk membuka percakapan dengan sopan, pakai “Bonjour”.'
+  },
+  informatika: {
+    steps: ['Pecah tugas menjadi tiga bagian: membentuk kelompok, membagi hari, dan memeriksa jadwal.', 'Ambil data yang diperlukan, yaitu daftar siswa dan hari sekolah. Jika ada 15 siswa dan 5 hari, buat 5 kelompok berisi 3 siswa.', 'Pasangkan satu kelompok dengan satu hari. Periksa apakah semua siswa mendapat giliran dan setiap hari sekolah terisi. Uji lagi jika Jumat libur.'],
+    pitfall: 'Langkah “bagi jadwal dengan adil” masih terlalu umum. Tentukan apa yang dihitung, misalnya jumlah anggota setiap kelompok dan jumlah giliran.'
+  },
+  ekonomi: {
+    steps: ['Tentukan sumber daya yang terbatas. Dalam contoh ini, Anda hanya punya satu jam.', 'Urutkan pilihan berdasarkan manfaatnya bagi Anda: belajar untuk ujian, bekerja sambilan, lalu menonton.', 'Jika memilih belajar, identifikasi pilihan terbaik yang dilepas, yaitu bekerja sambilan. Manfaat dari satu jam kerja itulah biaya peluangnya.'],
+    pitfall: 'Jangan menjumlahkan manfaat bekerja dan menonton. Biaya peluang dihitung dari satu alternatif terbaik yang dilepas.'
+  },
+  matematika: {
+    steps: ['Catat jumlah awal: 3 kartu pada putaran ke-0.', 'Setiap putaran mengalikan jumlah kartu dengan 2. Urutannya menjadi 3 → 6 → 12 → 24 → 48.', 'Empat putaran berarti empat faktor 2. Tulis 3 × 2⁴ = 3 × 16 = 48.'],
+    pitfall: '2⁴ berarti 2 × 2 × 2 × 2. Jika Anda menghitung 2 × 4, faktor 2 hanya digunakan sekali.'
+  },
+  biologi: {
+    steps: ['Amati dua varietas padi dari spesies yang sama. Perbedaan sifat dalam satu spesies menunjukkan keanekaragaman gen.', 'Perhatikan padi, belalang, dan katak di satu sawah. Karena yang dibandingkan adalah beberapa spesies, ini contoh keanekaragaman spesies.', 'Bandingkan sawah dengan hutan bakau. Perhatikan jenis makhluk hidup serta kondisi seperti jenis air. Perbedaan komunitas dan lingkungan menunjukkan keanekaragaman ekosistem.'],
+    pitfall: 'Dua nama varietas belum tentu berarti dua spesies. Periksa dulu apakah organisme yang dibandingkan berasal dari spesies yang sama.'
+  },
+  fisika: {
+    steps: ['Baca ujung kiri pita pada gambar: 2,0 cm. Lihat skala dari arah tegak lurus agar posisi ujung lebih mudah dibaca.', 'Baca ujung kanan: 5,4 cm. Empat garis kecil setelah angka 5 berarti tambahan 4 mm atau 0,4 cm.', 'Kurangi posisi akhir dengan posisi awal: 5,4 cm − 2,0 cm = 3,4 cm.'],
+    pitfall: 'Angka 5,4 cm menunjukkan posisi ujung kanan pada penggaris. Untuk mendapatkan panjang pita, kurangi dengan posisi ujung kiri.'
+  },
+  kimia: {
+    steps: ['Periksa keadaan bahan. Pasir tampak sebagai partikel padat, sedangkan garam yang sudah larut tersebar dalam air.', 'Saring campuran pasir dan air. Pasir tertahan sebagai residu, sementara cairan yang lolos disebut filtrat.', 'Untuk larutan garam, penyaring biasa membiarkan air dan garam terlarut lolos. Jika tujuannya mengambil garam, uapkan air hingga garam tertinggal.'],
+    pitfall: 'Larutan yang terlihat jernih masih bisa berupa campuran. Air garam tetap memuat air dan garam meski keduanya tidak terlihat terpisah.'
+  }
+};
+
+for (const lesson of lessons) {
+  if (workedExamples[lesson.id]) Object.assign(lesson, workedExamples[lesson.id]);
+}

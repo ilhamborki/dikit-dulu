@@ -12,6 +12,8 @@ test('nine starter lessons have unique links and a valid quiz', () => {
   assert.equal(new Set(lessons.map(l => l.id)).size, 9);
   for (const l of lessons) {
     assert.ok(l.goal && l.material.length && l.example && l.quiz.length >= 2);
+    assert.ok(l.steps?.length >= 3, l.id + ' needs a worked example');
+    assert.ok(l.pitfall, l.id + ' needs a misconception to avoid');
     for (const [, choices, answer, explanation] of l.quiz) {
       assert.ok(Number.isInteger(answer) && choices[answer] && explanation);
       assert.equal(new Set(choices).size, choices.length);
