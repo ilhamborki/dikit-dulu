@@ -2,6 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('next lesson stays within the current learning track', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  assert.equal(vm.runInContext("nextLesson([{id:'m',audio:[]},{id:'f'},{id:'p',audio:[]}], 'm').id", context), 'p');
+  assert.equal(vm.runInContext("nextLesson([{id:'m',audio:[]},{id:'f'}], 'f')", context), undefined);
+});
 test('ruler uses distance between endpoints and keeps handles in order', () => {
   const path = require('node:path').join(__dirname, 'learning.js');
   assert.ok(fs.existsSync(path), 'learning interactions missing');

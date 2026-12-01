@@ -11,3 +11,10 @@ function recordProgress(progress, id, finished = false) {
   status[id] = finished || status[id] === 'done' ? 'done' : 'started';
   return {last: id, status};
 }
+
+function nextLesson(catalog, id) {
+  const current = catalog.find(lesson => lesson.id === id);
+  if (!current) return undefined;
+  const track = catalog.filter(lesson => Boolean(lesson.audio) === Boolean(current.audio) && lesson.level === current.level);
+  return track[track.indexOf(current) + 1];
+}

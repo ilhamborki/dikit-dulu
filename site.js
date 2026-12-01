@@ -49,19 +49,26 @@ function renderHome(route) {
 
 function renderLesson(lesson) {
   const practice = lesson.practice;
+  const track = lesson.audio ? 'bahasa' : 'sma';
+  const suggested = nextLesson(lessons, lesson.id);
   const ruler = lesson.id === 'fisika' ? `<section class="ruler"><h2>Geser posisi pita</h2><p>Ubah posisi ujung kiri atau kanan dan amati panjangnya.</p><svg viewBox="0 0 420 84" aria-hidden="true"><rect x="20" y="39" width="380" height="38" rx="5" fill="#e7f3ec"/><g fill="#17392f" stroke="none" text-anchor="middle" font-size="12">${Array.from({length: 9}, (_, i) => `<path d="M${20 + i*47.5} 39v13" stroke="#17392f"/><text x="${20 + i*47.5}" y="69">${i}</text>`).join('')}</g><rect data-tape y="13" height="14" rx="3" fill="#21563e"/></svg><div class="ruler-controls"><label>Ujung kiri <span data-left></span><input aria-label="Ujung kiri" type="range" data-start min="0" max="54" value="20"></label><label>Ujung kanan <span data-right></span><input aria-label="Ujung kanan" type="range" data-end min="20" max="80" value="54"></label></div><output data-length></output></section>` : '';
   main.innerHTML = `<article class="lesson"><nav class="trail" aria-label="Lokasi modul"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">${lesson.audio ? 'Bahasa' : 'Materi SMA'}</a><span aria-hidden="true">/</span><span>${lesson.level}</span><span aria-hidden="true">/</span><span class="subject-tag ${lesson.audio ? 'language' : 'school'}">${lesson.subject}</span></nav><h1>${lesson.title}</h1>
-    <section><h2>Tujuan belajar</h2><p>${lesson.goal}</p></section>
+    <p class="lesson-goal">${lesson.goal}</p>
+    <div class="lesson-jumps" role="group" aria-label="Bagian modul"><button type="button" data-jump="example-heading">Lihat contoh</button>${practice ? '<button type="button" data-jump="practice-heading">Coba latihan</button>' : ''}<button type="button" data-jump="quiz-heading">Buka kuis</button></div>
     <section><h2>Materi singkat</h2>${lesson.material.map(text => `<p>${text}</p>`).join('')}</section>
-    <section><h2>Contoh langkah demi langkah</h2><p class="example">${lesson.example}</p>${lesson.id === 'fisika' ? '<img class="diagram" src="penggaris.svg" alt="Pita mulai dari 2,0 cm dan berakhir di 5,4 cm pada penggaris.">' : ''}
+    <section><h2 id="example-heading" tabindex="-1">Contoh langkah demi langkah</h2><p class="example">${lesson.example}</p>${lesson.id === 'fisika' ? '<img class="diagram" src="penggaris.svg" alt="Pita mulai dari 2,0 cm dan berakhir di 5,4 cm pada penggaris.">' : ''}
     ${lesson.steps ? `<ol>${lesson.steps.map(step => `<li><p>${step}</p></li>`).join('')}</ol>` : ''}
     ${lesson.pitfall ? `<aside class="example"><strong>Kesalahan umum</strong><p>${lesson.pitfall}</p></aside>` : ''}</section>
     ${ruler}
     ${lesson.audio ? `<section><h2>Dengarkan contoh</h2><ul class="listening ${lesson.id === 'mandarin' ? 'tone-grid' : ''}">${lesson.audio.map(([label,line],i) => `<li><div><strong lang="${lesson.lang}">${line}</strong><span>${lesson.id === 'mandarin' ? `<span lang="zh-Latn">${label}</span> · ${toneDirections[i]}` : label}</span></div>${lesson.id === 'mandarin' ? `<svg viewBox="0 0 40 32" aria-hidden="true"><path d="${toneLines[i]}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></svg>` : ''}<button type="button" data-audio="${i}" aria-label="Putar ${label}">Putar</button></li>`).join('')}</ul><p class="meta" id="audio-feedback" role="status">Audio sintetis mengikuti ketersediaan suara di browser.</p></section>` : ''}
     ${lesson.id === 'kimia' ? '<section><h2>Simulasi penyaringan</h2><div class="animation"><output class="demo-state" aria-live="polite">Pasir + air</output><p class="demo-text">Siapkan campuran yang akan dipisahkan.</p><button type="button" id="demo">Langkah berikutnya</button></div></section>' : ''}
-    ${practice ? `<section id="practice"><h2>Coba dulu</h2>${lesson.id === 'fisika' ? '<img class="diagram" src="latihan-penggaris.svg" alt="Pita menutupi skala penggaris dari 3,0 sampai 7,5 sentimeter.">' : ''}<fieldset class="question"><legend>${practice[0]}</legend><div class="audio">${practice[1].map((choice, i) => `<button type="button" data-practice="${i}" aria-pressed="false">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p><button type="button" data-continue hidden>Lanjut ke kuis</button></fieldset></section>` : ''}
+    ${practice ? `<section id="practice"><h2 id="practice-heading" tabindex="-1">Coba dulu</h2>${lesson.id === 'fisika' ? '<img class="diagram" src="latihan-penggaris.svg" alt="Pita menutupi skala penggaris dari 3,0 sampai 7,5 sentimeter.">' : ''}<fieldset class="question"><legend>${practice[0]}</legend><div class="audio">${practice[1].map((choice, i) => `<button type="button" data-practice="${i}" aria-pressed="false">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p><button type="button" data-continue hidden>Lanjut ke kuis</button></fieldset></section>` : ''}
     <section><h2 id="quiz-heading" tabindex="-1">Kuis</h2><form>${lesson.quiz.map(([question, choices], i) => `<fieldset class="question"><legend>${i+1}. ${question}</legend>${choices.map((choice,j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${choice}</label>`).join('')}<p class="feedback"></p></fieldset>`).join('')}<button class="primary">Periksa jawaban</button><p role="status" id="score"></p></form></section>
+    <section class="after-quiz" aria-labelledby="after-title" hidden><h2 id="after-title">Mau lanjut ke mana?</h2><div class="after-actions"><button type="button" data-retry>Ulangi kuis</button>${suggested ? `<a href="#modul/${suggested.id}">Coba modul lain: ${suggested.subject}</a>` : ''}<a href="#${track}">Lihat daftar modul</a></div></section>
   </article>`;
+  for (const jump of main.querySelectorAll('[data-jump]')) {
+    jump.addEventListener('click', () => document.getElementById(jump.dataset.jump).focus());
+  }
   if (ruler) {
     const demo = main.querySelector('.ruler');
     const start = demo.querySelector('[data-start]');
@@ -99,10 +106,19 @@ function renderLesson(lesson) {
     });
   }
   const form = main.querySelector('form');
+  const afterQuiz = main.querySelector('.after-quiz');
+  afterQuiz.querySelector('[data-retry]').addEventListener('click', () => {
+    form.reset();
+    form.querySelector('#score').textContent = '';
+    for (const feedback of form.querySelectorAll('.feedback')) feedback.textContent = '';
+    main.querySelector('#quiz-heading').focus();
+    afterQuiz.hidden = true;
+  });
   form.addEventListener('change', () => {
     if (!form.querySelector('#score').textContent) return;
     form.querySelector('#score').textContent = '';
     for (const feedback of form.querySelectorAll('.feedback')) feedback.textContent = '';
+    afterQuiz.hidden = true;
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -116,6 +132,7 @@ function renderLesson(lesson) {
     });
     main.querySelector('#score').textContent = `Skor: ${score} dari ${lesson.quiz.length} benar.`;
     saveProgress(lesson.id, true);
+    afterQuiz.hidden = false;
   });
   if (lesson.audio) {
     const status = main.querySelector('#audio-feedback');
