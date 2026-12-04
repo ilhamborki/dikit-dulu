@@ -20,11 +20,14 @@ function recordProgress(progress, id, finished = false) {
   return {last: id, status};
 }
 
+function learningTrack(catalog, subject, level) {
+  return catalog.filter(lesson => lesson.subject === subject && lesson.level === level)
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
+}
+
 function nextLesson(catalog, id) {
   const current = catalog.find(lesson => lesson.id === id);
   if (!current) return undefined;
-  const track = catalog.filter(lesson => Boolean(lesson.audio) === Boolean(current.audio) && lesson.level === current.level);
-  const following = track.slice(track.indexOf(current) + 1);
-  return following.find(lesson => lesson.subject === current.subject) ??
-    following.find(lesson => lesson.subject !== current.subject);
+  const track = learningTrack(catalog, current.subject, current.level);
+  return track[track.indexOf(current) + 1];
 }

@@ -2,6 +2,44 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('guided navigation stops at the end of a subject and honors explicit order', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  vm.runInContext("const track = [{id:'b',subject:'Fisika',level:'Kelas 10',order:2},{id:'a',subject:'Fisika',level:'Kelas 10',order:1},{id:'c',subject:'Kimia',level:'Kelas 10',order:3}]", context);
+  assert.equal(vm.runInContext("nextLesson(track, 'a').id", context), 'b');
+  assert.equal(vm.runInContext("nextLesson(track, 'b')", context), undefined);
+});
+test('every agreed subject has materials at all planned levels', () => {
+  const context = vm.createContext({});
+  for (const file of ['lessons.js', 'curriculum.js']) {
+    const path = require('node:path').join(__dirname, file);
+    assert.ok(fs.existsSync(path), file + ' is missing');
+    vm.runInContext(fs.readFileSync(path, 'utf8'), context);
+  }
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  const lessons = vm.runInContext('lessons', context);
+  assert.equal(vm.runInContext("nextLesson(lessons, 'kimia-atom').id", context), 'kimia-ikatan');
+  assert.equal(vm.runInContext("nextLesson(lessons, 'kimia-ikatan').id", context), 'kimia-stoikiometri');
+  for (const id of ['mandarin-hanzi','inggris-rutinitas','prancis-artikel','informatika-variabel','ekonomi-bank','matematika-trigonometri','mtl-elips','biologi-jaring','fisika-terbarukan','kimia-persamaan']) {
+    assert.ok(lessons.some(lesson => lesson.id === id), id + ' is missing');
+  }
+  assert.ok(lessons.some(lesson => lesson.id === 'mtl-trigonometri' && lesson.level === 'Kelas 11'));
+  assert.ok(lessons.some(lesson => lesson.id === 'mtl-distribusi-peluang' && lesson.level === 'Kelas 12'));
+  const tracks = [
+    [['Mandarin','Inggris','Prancis'], ['Pemula','Menengah','Lanjutan']],
+    [['Informatika','Ekonomi','Matematika Wajib','Biologi','Fisika','Kimia'], ['Kelas 10','Kelas 11','Kelas 12']],
+    [['Matematika Tingkat Lanjut'], ['Kelas 11','Kelas 12']]
+  ];
+  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length);
+  for (const lesson of lessons) {
+    assert.ok(lesson.goal && lesson.material.length && lesson.example && lesson.steps.length >= 3 && lesson.pitfall);
+    assert.ok(lesson.practice && lesson.quiz.length >= 2);
+  }
+  const missing = tracks.flatMap(([subjects, levels]) => subjects.flatMap(subject =>
+    levels.filter(level => !lessons.some(lesson => lesson.subject === subject && lesson.level === level))
+      .map(level => subject + ' ' + level)));
+  assert.deepEqual(missing, [], 'Jalur yang belum memiliki modul');
+});
 test('catalog requires a subject and combines class with multiword search', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
@@ -13,7 +51,7 @@ test('catalog requires a subject and combines class with multiword search', () =
 test('next lesson stays within the current learning track', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
-  assert.equal(vm.runInContext("nextLesson([{id:'m',audio:[]},{id:'f'},{id:'p',audio:[]}], 'm').id", context), 'p');
+  assert.equal(vm.runInContext("nextLesson([{id:'m',subject:'Mandarin'},{id:'f',subject:'Fisika'},{id:'p',subject:'Mandarin'}], 'm').id", context), 'p');
   assert.equal(vm.runInContext("nextLesson([{id:'m',audio:[]},{id:'f'}], 'f')", context), undefined);
 });
 test('ruler uses distance between endpoints and keeps handles in order', () => {

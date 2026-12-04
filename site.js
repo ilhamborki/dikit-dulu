@@ -24,7 +24,9 @@ function resumeCard() {
   return `<section class="resume" aria-labelledby="resume-title"><div><h2 id="resume-title">${done ? 'Terakhir dipelajari' : 'Lanjut belajar'}</h2><p>${last.subject} · ${last.title}</p></div><a class="resume-action" href="#modul/${last.id}">${done ? 'Buka ulang modul' : 'Buka modul terakhir'}</a></section>`;
 }
 const entryLinks = '<div class="entry-links"><a class="entry language" href="#bahasa"><strong>Belajar Bahasa</strong><span>Mandarin, Inggris, dan Prancis</span></a><a class="entry school" href="#sma"><strong>Materi SMA</strong><span>Informatika, Matematika, Fisika, dan lainnya</span></a></div>';
-const cards = collection => collection.map(lesson => `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3><a href="#modul/${lesson.id}">${lesson.title}</a></h3><p>${lesson.goal}</p><p class="meta module-status">${progressLabel(lesson.id)}</p></article>`).join('');
+const cards = collection => collection.map(lesson => lesson.pending
+  ? `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3>${lesson.title}</h3><p class="meta module-status">Dalam persiapan</p></article>`
+  : `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}${learningTrack(lessons, lesson.subject, lesson.level)[0] === lesson ? ' · Mulai di sini' : ''}</p><h3><a href="#modul/${lesson.id}">${lesson.title}</a></h3><p>${lesson.goal}</p><p class="meta module-status">${progressLabel(lesson.id)}</p></article>`).join('');
 
 const catalogFilters = {};
 function renderHome(route) {
@@ -33,7 +35,9 @@ function renderHome(route) {
     return;
   }
   const language = route === 'bahasa';
-  const collection = language ? languageLessons : schoolLessons;
+  const reference = language ? languageLessons : schoolLessons;
+  const planned = typeof roadmapTopics === 'undefined' ? [] : roadmapTopics.filter(topic => ready[route].includes(topic.level));
+  const collection = [...reference, ...planned];
   const subjects = [...new Set(collection.map(lesson => lesson.subject))];
   if (!language && !subjects.includes('Matematika Tingkat Lanjut')) subjects.push('Matematika Tingkat Lanjut');
   const state = catalogFilters[route] ??= {subjects:[], levels:[], query:''};
@@ -59,11 +63,14 @@ function renderHome(route) {
     state.query = search.value;
     refine.hidden = !state.subjects.length;
     const matches = filterModules(collection, state.subjects, state.levels, state.query);
+    const available = matches.filter(lesson => !lesson.pending).length;
+    const pending = matches.length - available;
     status.textContent = !state.subjects.length ? 'Centang mata pelajaran untuk melihat modul.' : matches.length
-      ? `${matches.length} modul ditemukan.`
+      ? `${available} modul bisa dibuka · ${pending} dalam persiapan.`
       : state.query.trim() ? 'Tidak ada hasil. Coba kata kunci lain atau longgarkan filter.'
       : 'Belum ada modul terbit untuk pilihan ini. Coba kelas, tingkat, atau mata pelajaran lain.';
-    results.innerHTML = cards(matches);
+    const ordered = state.subjects.flatMap(subject => ready[route].flatMap(level => learningTrack(matches, subject, level)));
+    results.innerHTML = cards(ordered);
   }
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', update);
@@ -93,7 +100,7 @@ function renderLesson(lesson) {
     ${lesson.id === 'kimia' ? '<section><h2>Simulasi penyaringan</h2><div class="animation"><output class="demo-state" aria-live="polite">Pasir + air</output><p class="demo-text">Siapkan campuran yang akan dipisahkan.</p><button type="button" id="demo">Langkah berikutnya</button></div></section>' : ''}
     ${practice ? `<section id="practice"><h2 id="practice-heading" tabindex="-1">Coba dulu</h2>${lesson.id === 'fisika' ? '<img class="diagram" src="latihan-penggaris.svg" alt="Pita menutupi skala penggaris dari 3,0 sampai 7,5 sentimeter.">' : ''}<fieldset class="question"><legend>${practice[0]}</legend><div class="audio">${practice[1].map((choice, i) => `<button type="button" data-practice="${i}" aria-pressed="false">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p><button type="button" data-continue hidden>Lanjut ke kuis</button></fieldset></section>` : ''}
     <section><h2 id="quiz-heading" tabindex="-1">Kuis</h2><form>${lesson.quiz.map(([question, choices], i) => `<fieldset class="question"><legend>${i+1}. ${question}</legend>${choices.map((choice,j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${choice}</label>`).join('')}<p class="feedback"></p></fieldset>`).join('')}<button class="primary">Periksa jawaban</button><p role="status" id="score"></p></form></section>
-    <section class="after-quiz" aria-labelledby="after-title" hidden><h2 id="after-title">Mau lanjut ke mana?</h2><div class="after-actions"><button type="button" data-retry>Ulangi kuis</button>${suggested ? `<a href="#modul/${suggested.id}">${suggested.subject === lesson.subject ? 'Lanjut' : 'Coba modul lain'}: ${suggested.title}</a>` : ''}<a href="#${track}">Lihat daftar modul</a></div></section>
+    <section class="after-quiz" aria-labelledby="after-title" hidden><h2 id="after-title">Mau lanjut ke mana?</h2><div class="after-actions"><button type="button" data-retry>Ulangi kuis</button>${suggested ? `<a href="#modul/${suggested.id}">Lanjut: ${suggested.title}</a>` : ''}<a href="#${track}">Kembali ke daftar modul</a></div></section>
   </article>`;
   for (const jump of main.querySelectorAll('[data-jump]')) {
     jump.addEventListener('click', () => document.getElementById(jump.dataset.jump).focus());
