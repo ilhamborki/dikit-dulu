@@ -46,6 +46,39 @@ lessons.push(
   }
 );
 
+lessons.push(
+  {
+    id:'matematika-barisan', subject:'Matematika Wajib', level:'Kelas 10', title:'Barisan dan deret',
+    goal:'Membedakan suku barisan dari jumlah suku dan mengenali dua pola dasar.',
+    material:['Barisan adalah urutan bilangan. Barisan aritmetika memiliki beda tetap, seperti 4, 7, 10. Barisan geometri memiliki rasio tetap, seperti 4, 8, 16.', 'Deret adalah penjumlahan suku-suku barisan. Misalnya, jumlah tiga suku pertama barisan 4, 7, 10 adalah 4 + 7 + 10 = 21.'],
+    example:'Tabungan mingguan berturut-turut Rp4.000, Rp7.000, dan Rp10.000. Jika polanya berlanjut, setoran minggu keempat Rp13.000 dan total empat minggu Rp34.000.',
+    steps:['Bandingkan dua setoran berturutan. Selisihnya selalu Rp3.000.', 'Tambahkan Rp3.000 ke setoran ketiga untuk menemukan setoran minggu keempat.', 'Jumlahkan keempat setoran: 4.000 + 7.000 + 10.000 + 13.000 = 34.000.'],
+    pitfall:'Setoran minggu keempat dan total sampai minggu keempat menjawab dua pertanyaan berbeda. Perhatikan apakah soal meminta “suku” atau “jumlah”.',
+    practice:['Pada barisan 3, 6, 12, berapa suku berikutnya?',['15','24'],['Coba periksa rasio dua suku berturut-turut. Selisihnya tidak tetap.','Tepat. Setiap suku dikalikan 2.'],1],
+    quiz:[['Apa beda pada barisan 8, 13, 18?',['3','5','8'],1,'13 − 8 dan 18 − 13 sama-sama 5.'],['Berapa jumlah tiga suku pertama barisan 2, 4, 8?',['8','12','14'],2,'Jumlah ketiganya adalah 2 + 4 + 8 = 14.']]
+  },
+  {
+    id:'fisika-energi', subject:'Fisika', level:'Kelas 10', title:'Energi dan perubahannya',
+    goal:'Menelusuri perubahan energi dalam contoh sehari-hari.',
+    material:['Benda yang bergerak memiliki energi kinetik. Benda yang berada lebih tinggi memiliki energi potensial gravitasi relatif terhadap acuan yang dipilih.', 'Energi dapat berpindah atau berubah bentuk. Gesekan dapat mengalihkan sebagian energi mekanik menjadi energi termal.'],
+    example:'Sebuah bola menggelinding menuruni bidang miring. Saat turun, sebagian energi potensial gravitasinya berubah menjadi energi kinetik.',
+    steps:['Bandingkan posisi awal bola di atas dengan posisi akhirnya di bawah.', 'Saat bola turun, energi potensial gravitasi berkurang. Jika lajunya meningkat, energi kinetiknya bertambah.', 'Pada permukaan kasar, sebagian energi juga berpindah menjadi energi termal karena gesekan.'],
+    pitfall:'Ketika bola melambat karena gesekan, energi kinetiknya berkurang. Perubahan itu bisa dijelaskan dengan menelusuri perpindahan energi ke lingkungan.',
+    practice:['Apa perubahan utama pada bola yang jatuh, jika hambatan udara diabaikan?',['Potensial gravitasi menjadi kinetik','Kinetik menjadi potensial gravitasi'],['Tepat. Posisi makin rendah dan laju bertambah.','Perhatikan arah geraknya: ketinggian turun, sedangkan lajunya bertambah.'],0],
+    quiz:[['Apa bentuk energi yang berkaitan langsung dengan gerak?',['Kinetik','Kimia','Potensial gravitasi'],0,'Energi kinetik berkaitan dengan gerak.'],['Saat benda bergesekan dengan lantai, energi mekanik bisa berubah menjadi apa?',['Energi termal','Massa benda','Jarak tempuh'],0,'Gesekan dapat membuat benda dan lantai sedikit menghangat.']]
+  },
+  {
+    id:'kimia-perubahan', subject:'Kimia', level:'Kelas 10', title:'Perubahan fisika dan kimia',
+    goal:'Membedakan perubahan wujud dari perubahan yang menghasilkan zat baru.',
+    material:['Perubahan fisika mengubah bentuk, ukuran, atau wujud tanpa mengubah identitas zat. Es mencair menjadi air cair, tetapi keduanya tetap H₂O.', 'Pada perubahan kimia, satu atau lebih zat baru terbentuk. Contohnya, besi dapat bereaksi dengan oksigen dan air sehingga terbentuk karat.'],
+    example:'Es mencair di gelas dan besi berkarat di pagar. Es mengalami perubahan wujud, sementara pada besi terbentuk zat baru.',
+    steps:['Kenali zat sebelum berubah. Untuk contoh pertama, zatnya adalah air dalam wujud padat.', 'Bandingkan dengan hasilnya. Air cair masih memiliki identitas kimia yang sama.', 'Pada besi berkarat, hasilnya mengandung senyawa besi yang berbeda dari besi awal. Ini menunjukkan perubahan kimia.'],
+    pitfall:'Gelembung saja belum cukup untuk menyimpulkan terjadi reaksi. Gelembung pada air mendidih terutama berasal dari air yang berubah wujud menjadi uap.',
+    practice:['Air mendidih dan berubah menjadi uap. Apa jenis perubahannya?',['Fisika','Kimia'],['Tepat. Wujud berubah, tetapi zatnya tetap air.','Periksa apakah terbentuk zat baru. Uapnya masih air.'],0],
+    quiz:[['Mana contoh perubahan kimia?',['Es mencair','Kertas dipotong','Besi berkarat'],2,'Karat mengandung senyawa yang berbeda dari besi awal.'],['Apa dasar utama membedakan kedua perubahan?',['Ukuran benda','Terbentuk atau tidaknya zat baru','Cepat atau lambatnya proses'],1,'Pembentukan zat baru adalah pembeda utama dalam contoh ini.']]
+  }
+);
+
 const workedExamples = {
   mandarin: {
     steps: ['Ucapkan mā dengan suara tinggi dan rata. Gunakan sebagai pembanding.', 'Coba má. Mulai lebih rendah, lalu naikkan suara. Bandingkan dengan mà, yang dimulai tinggi lalu jatuh cepat.', 'Ucapkan mǎ sendirian. Turunkan suara sampai rendah, lalu naikkan sedikit. Dengarkan ulang keempat contoh sambil melihat tanda nadanya.'],
