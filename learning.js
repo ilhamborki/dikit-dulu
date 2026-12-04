@@ -1,5 +1,13 @@
 'use strict';
 
+function filterModules(catalog, subjects, levels, query) {
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('id');
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  return catalog.filter(lesson => subjects.includes(lesson.subject) &&
+    (!levels.length || levels.includes(lesson.level)) &&
+    terms.every(term => normalize([lesson.title, lesson.goal, lesson.subject].join(' ')).includes(term)));
+}
+
 // Endpoints and length are expressed in millimetres.
 function measureTape(start, end) {
   const left = Math.min(start, end);

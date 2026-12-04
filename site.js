@@ -26,25 +26,54 @@ function resumeCard() {
 const entryLinks = '<div class="entry-links"><a class="entry language" href="#bahasa"><strong>Belajar Bahasa</strong><span>Mandarin, Inggris, dan Prancis</span></a><a class="entry school" href="#sma"><strong>Materi SMA</strong><span>Informatika, Matematika, Fisika, dan lainnya</span></a></div>';
 const cards = collection => collection.map(lesson => `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3><a href="#modul/${lesson.id}">${lesson.title}</a></h3><p>${lesson.goal}</p><p class="meta module-status">${progressLabel(lesson.id)}</p></article>`).join('');
 
+const catalogFilters = {};
 function renderHome(route) {
-  const group = Object.hasOwn(ready, route) ? route : '';
-  const groups = group ? [group] : ['bahasa','sma'];
-  const headingTag = group ? 'h1' : 'h2';
-  main.innerHTML = `${group ? '' : '<section class="hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran, coba latihan, dan lihat alasannya.</p></section>' + resumeCard() + entryLinks}
-    ${groups.filter(() => group).map(key => `<section class="section"><${headingTag}>${key === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</${headingTag}><div class="filters" role="group" aria-label="${key === 'bahasa' ? 'Pilih tingkat' : 'Pilih kelas'}">${ready[key].map((label,i) => `<button type="button" aria-pressed="${i === 0}" data-level="${label}">${label}</button>`).join('')}</div><p class="meta" role="status" data-status></p><div class="grid" data-grid="${key}">${cards(key === 'bahasa' ? languageLessons : schoolLessons)}</div></section>`).join('')}`;
-  for (const section of main.querySelectorAll('.section')) {
-    section.querySelector('.filters').addEventListener('click', event => {
-      const button = event.target.closest('button');
-      if (!button) return;
-      for (const item of section.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button));
-      const grid = section.querySelector('[data-grid]');
-      const collection = grid.dataset.grid === 'bahasa' ? languageLessons : schoolLessons;
-      const filtered = collection.filter(lesson => lesson.level === button.dataset.level);
-      const hasAdvancedMath = grid.dataset.grid === 'sma' && button.dataset.level !== 'Kelas 10';
-      section.querySelector('[data-status]').textContent = filtered.length ? `${filtered.length} modul tersedia.` : `${button.dataset.level} · Dalam persiapan. Pilih ${grid.dataset.grid === 'bahasa' ? 'Pemula' : 'Kelas 10'} untuk membuka modul yang tersedia.`;
-      grid.innerHTML = cards(filtered) + (hasAdvancedMath ? `<article class="card"><p class="meta">${button.dataset.level} · Mata pelajaran pilihan</p><h3>Matematika Tingkat Lanjut</h3><p>Modul dalam rencana.</p></article>` : '');
-    });
+  if (!Object.hasOwn(ready, route)) {
+    main.innerHTML = '<section class="hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran, coba latihan, dan lihat alasannya.</p></section>' + resumeCard() + entryLinks;
+    return;
   }
+  const language = route === 'bahasa';
+  const collection = language ? languageLessons : schoolLessons;
+  const subjects = [...new Set(collection.map(lesson => lesson.subject))];
+  if (!language && !subjects.includes('Matematika Tingkat Lanjut')) subjects.push('Matematika Tingkat Lanjut');
+  const state = catalogFilters[route] ??= {subjects:[], levels:[], query:''};
+  const options = (items, name) => items.map(value => `<label class="catalog-option"><input type="checkbox" name="${name}" value="${value}"> ${value}</label>`).join('');
+  main.innerHTML = `<section class="section catalog"><h1>${language ? 'Belajar Bahasa' : 'Materi SMA'}</h1>
+    <form class="catalog-filters"><fieldset><legend>Pilih mata pelajaran</legend><div class="catalog-options">${options(subjects,'subject')}</div></fieldset>
+    <fieldset data-refine hidden><legend>Cari dan saring modul</legend><label for="module-search">Cari topik atau judul</label><input id="module-search" type="search" placeholder="Contoh: ${language ? 'sapaan' : 'energi'}">
+    <fieldset><legend>${language ? 'Tingkat' : 'Kelas'} (opsional)</legend><div class="catalog-options">${options(ready[route],'level')}</div></fieldset>
+    <button type="button" data-clear>Hapus pencarian dan filter</button></fieldset></form>
+    <p class="meta" role="status" data-status></p><div class="grid" data-results></div></section>`;
+  const form = main.querySelector('form');
+  const search = form.querySelector('#module-search');
+  const refine = form.querySelector('[data-refine]');
+  const status = main.querySelector('[data-status]');
+  const results = main.querySelector('[data-results]');
+  const checked = name => [...form.querySelectorAll(`[name="${name}"]:checked`)].map(input => input.value);
+  for (const input of form.querySelectorAll('[name="subject"]')) input.checked = state.subjects.includes(input.value);
+  for (const input of form.querySelectorAll('[name="level"]')) input.checked = state.levels.includes(input.value);
+  search.value = state.query;
+  function update() {
+    state.subjects = checked('subject');
+    state.levels = checked('level');
+    state.query = search.value;
+    refine.hidden = !state.subjects.length;
+    const matches = filterModules(collection, state.subjects, state.levels, state.query);
+    status.textContent = !state.subjects.length ? 'Centang mata pelajaran untuk melihat modul.' : matches.length
+      ? `${matches.length} modul ditemukan.`
+      : state.query.trim() ? 'Tidak ada hasil. Coba kata kunci lain atau longgarkan filter.'
+      : 'Belum ada modul terbit untuk pilihan ini. Coba kelas, tingkat, atau mata pelajaran lain.';
+    results.innerHTML = cards(matches);
+  }
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('input', update);
+  form.querySelector('[data-clear]').addEventListener('click', () => {
+    search.value = '';
+    for (const input of form.querySelectorAll('[name="level"]')) input.checked = false;
+    update();
+    search.focus();
+  });
+  update();
 }
 
 function renderLesson(lesson) {

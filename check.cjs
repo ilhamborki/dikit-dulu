@@ -2,6 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('catalog requires a subject and combines class with multiword search', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  vm.runInContext("const sample = [{subject:'Fisika',level:'Kelas 10',title:'Energi dan perubahannya',goal:''},{subject:'Kimia',level:'Kelas 11',title:'Energi reaksi',goal:''}]", context);
+  assert.equal(vm.runInContext("filterModules(sample, [], [], 'energi').length", context), 0);
+  assert.equal(vm.runInContext("filterModules(sample, ['Fisika','Kimia'], ['Kelas 10'], 'perubahannya ENERGI')[0].subject", context), 'Fisika');
+  assert.equal(vm.runInContext("filterModules(sample, ['Fisika'], ['Kelas 11'], '').length", context), 0);
+});
 test('next lesson stays within the current learning track', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
