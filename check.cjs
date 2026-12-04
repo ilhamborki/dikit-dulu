@@ -2,6 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('search preserves timeline position and planned topics follow available modules', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  const positions = vm.runInContext(`(() => {
+    const course = [{id:'b',subject:'Fisika',level:'Kelas 10',order:2},{id:'a',subject:'Fisika',level:'Kelas 10',order:1},{pending:true,subject:'Fisika',level:'Kelas 10'}];
+    return timelineSteps(course, [course[0],course[2]], 'Fisika', 'Kelas 10').map(step => step.position).join(',');
+  })()`, context);
+  assert.equal(positions, '2,3');
+});
 test('guided navigation stops at the end of a subject and honors explicit order', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);

@@ -24,9 +24,18 @@ function resumeCard() {
   return `<section class="resume" aria-labelledby="resume-title"><div><h2 id="resume-title">${done ? 'Terakhir dipelajari' : 'Lanjut belajar'}</h2><p>${last.subject} · ${last.title}</p></div><a class="resume-action" href="#modul/${last.id}">${done ? 'Buka ulang modul' : 'Buka modul terakhir'}</a></section>`;
 }
 const entryLinks = '<div class="entry-links"><a class="entry language" href="#bahasa"><strong>Belajar Bahasa</strong><span>Mandarin, Inggris, dan Prancis</span></a><a class="entry school" href="#sma"><strong>Materi SMA</strong><span>Informatika, Matematika, Fisika, dan lainnya</span></a></div>';
-const cards = collection => collection.map(lesson => lesson.pending
-  ? `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}</p><h3>${lesson.title}</h3><p class="meta module-status">Dalam persiapan</p></article>`
-  : `<article class="card"><p class="meta">${lesson.subject} · ${lesson.level}${learningTrack(lessons, lesson.subject, lesson.level)[0] === lesson ? ' · Mulai di sini' : ''}</p><h3><a href="#modul/${lesson.id}">${lesson.title}</a></h3><p>${lesson.goal}</p><p class="meta module-status">${progressLabel(lesson.id)}</p></article>`).join('');
+function timeline(subject, level, steps) {
+  if (!steps.length) return '';
+  return `<section class="timeline"><h2>${subject} <span>${level}</span></h2><ol>${steps.map(({lesson,position}) => {
+    const status = lesson.pending ? 'Dalam persiapan' : progressLabel(lesson.id);
+    const start = position === 1 && !lesson.pending;
+    return `<li value="${position}" data-state="${lesson.pending ? 'pending' : progress.status?.[lesson.id] ?? 'new'}">
+      <span class="step-number" aria-hidden="true">${position}</span>
+      <div class="step-content"><p class="meta">${start ? '<strong>Mulai di sini</strong> · ' : ''}${status}</p>
+      <h3>${lesson.pending ? lesson.title : `<a href="#modul/${lesson.id}">${lesson.title}</a>`}</h3>
+      ${lesson.pending ? '' : `<p>${lesson.goal}</p>`}</div></li>`;
+  }).join('')}</ol></section>`;
+}
 
 const catalogFilters = {};
 function renderHome(route) {
@@ -47,7 +56,7 @@ function renderHome(route) {
     <fieldset data-refine hidden><legend>Cari dan saring modul</legend><label for="module-search">Cari topik atau judul</label><input id="module-search" type="search" placeholder="Contoh: ${language ? 'sapaan' : 'energi'}">
     <fieldset><legend>${language ? 'Tingkat' : 'Kelas'} (opsional)</legend><div class="catalog-options">${options(ready[route],'level')}</div></fieldset>
     <button type="button" data-clear>Hapus pencarian dan filter</button></fieldset></form>
-    <p class="meta" role="status" data-status></p><div class="grid" data-results></div></section>`;
+    <p class="meta" role="status" data-status></p><div class="catalog-timelines" data-results></div></section>`;
   const form = main.querySelector('form');
   const search = form.querySelector('#module-search');
   const refine = form.querySelector('[data-refine]');
@@ -69,8 +78,8 @@ function renderHome(route) {
       ? `${available} modul bisa dibuka · ${pending} dalam persiapan.`
       : state.query.trim() ? 'Tidak ada hasil. Coba kata kunci lain atau longgarkan filter.'
       : 'Belum ada modul terbit untuk pilihan ini. Coba kelas, tingkat, atau mata pelajaran lain.';
-    const ordered = state.subjects.flatMap(subject => ready[route].flatMap(level => learningTrack(matches, subject, level)));
-    results.innerHTML = cards(ordered);
+    results.innerHTML = state.subjects.flatMap(subject => ready[route].map(level =>
+      timeline(subject, level, timelineSteps(collection, matches, subject, level)))).join('');
   }
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', update);

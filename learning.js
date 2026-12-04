@@ -25,6 +25,13 @@ function learningTrack(catalog, subject, level) {
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
 }
 
+function timelineSteps(catalog, matches, subject, level) {
+  const visible = new Set(matches);
+  return learningTrack(catalog, subject, level)
+    .map((lesson, index) => ({lesson, position:index + 1}))
+    .filter(step => visible.has(step.lesson));
+}
+
 function nextLesson(catalog, id) {
   const current = catalog.find(lesson => lesson.id === id);
   if (!current) return undefined;
