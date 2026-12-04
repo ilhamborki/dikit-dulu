@@ -36,7 +36,7 @@ test('all lessons have unique links, complete activities, and language continuat
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(path, 'utf8'), context);
   const lessons = vm.runInContext('lessons', context);
-  for (const id of ['informatika-algoritma','ekonomi-prioritas','biologi-ekosistem']) {
+  for (const id of ['informatika-algoritma','ekonomi-prioritas','biologi-ekosistem','mandarin-jam']) {
     assert.ok(lessons.some(lesson => lesson.id === id), id + ' is missing');
   }
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);

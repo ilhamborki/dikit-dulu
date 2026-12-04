@@ -112,6 +112,18 @@ lessons.push(
   }
 );
 
+lessons.push({
+  id:'mandarin-jam', subject:'Mandarin', level:'Pemula', title:'Angka dan jam',
+  goal:'Menanyakan waktu dan menyebut jam bulat atau lewat 30 menit dalam Mandarin.',
+  material:['Angka 1–5 adalah 一 yī, 二 èr, 三 sān, 四 sì, dan 五 wǔ. Gunakan 点 diǎn setelah angka untuk menyebut jam.', 'Untuk pukul dua, lazimnya ucapkan 两点 liǎng diǎn. Tambahkan 半 bàn untuk lewat 30 menit, misalnya 三点半 sān diǎn bàn (pukul 3.30).'],
+  example:'A: 现在几点？Xiànzài jǐ diǎn? (Sekarang pukul berapa?) B: 现在两点半。Xiànzài liǎng diǎn bàn. (Sekarang pukul 2.30.)',
+  steps:['Tanyakan waktu dengan 现在几点？ Xiànzài berarti sekarang, dan jǐ diǎn menanyakan jam.', 'Untuk menjawab pukul 2.00, mulai dengan 两点 liǎng diǎn.', 'Jika jam menunjukkan 2.30, tambahkan 半 setelah 点 sehingga menjadi 两点半.'],
+  pitfall:'三点半 berarti pukul 3.30. 半 di sini berarti setengah jam setelah pukul tiga.',
+  audio:[['Xiànzài jǐ diǎn? · Sekarang pukul berapa?','现在几点？'],['Liǎng diǎn · Pukul dua','两点。'],['Liǎng diǎn bàn · Pukul 2.30','两点半。'],['Sān diǎn bàn · Pukul 3.30','三点半。']], lang:'zh-CN',
+  practice:['Jam menunjukkan 3.30. Apa yang Anda ucapkan?',['三点','三点半'],['三点 berarti pukul tiga tepat. Tambahkan 半 untuk lewat setengah jam.','Tepat. 三点半 berarti pukul tiga lewat 30 menit.'],1],
+  quiz:[['Apa arti 现在几点？',['Siapa namamu?','Sekarang pukul berapa?','Sekarang tanggal berapa?'],1,'现在 berarti sekarang dan 几点 menanyakan jam.'],['Mana ungkapan yang lazim untuk pukul 2.00?',['两点','三点','两点半'],0,'两点 berarti pukul dua tepat.']]
+});
+
 const workedExamples = {
   mandarin: {
     steps: ['Ucapkan mā dengan suara tinggi dan rata. Gunakan sebagai pembanding.', 'Coba má. Mulai lebih rendah, lalu naikkan suara. Bandingkan dengan mà, yang dimulai tinggi lalu jatuh cepat.', 'Ucapkan mǎ sendirian. Turunkan suara sampai rendah, lalu naikkan sedikit. Dengarkan ulang keempat contoh sambil melihat tanda nadanya.'],
