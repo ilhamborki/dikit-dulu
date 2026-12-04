@@ -79,6 +79,39 @@ lessons.push(
   }
 );
 
+lessons.push(
+  {
+    id:'informatika-algoritma', subject:'Informatika', level:'Kelas 10', title:'Algoritma dan diagram alir',
+    goal:'Menyusun dan menguji algoritma dengan satu percabangan.',
+    material:['Algoritma menjabarkan langkah untuk mencapai hasil. Diagram alir menggambarkan langkah dan arah perpindahannya.', 'Gunakan belah ketupat untuk pertanyaan yang menentukan cabang. Beri setiap keluaran label seperti “Ya” atau “Tidak”.'],
+    example:'Periksa suhu. Jika suhu ≥ 30 °C, tampilkan “Panas”. Jika tidak, tampilkan “Di bawah 30 °C”.',
+    steps:['Tentukan masukan: suhu dalam derajat Celsius.', 'Tulis kondisi suhu ≥ 30 °C, lalu tentukan keluaran bagi tiap cabang.', 'Uji suhu 29, 30, dan 31 °C. Nilai tepat di batas membantu mengecek tanda perbandingan.'],
+    pitfall:'Jika batas 30 harus termasuk cabang “Ya”, tanda > akan memberi hasil yang keliru saat nilainya tepat 30. Gunakan ≥.',
+    practice:['Jika kondisi suhu ≥ 30 °C dan masukan 30 °C, cabang mana yang dipilih?',['Ya','Tidak'],['Tepat. Tanda ≥ mencakup nilai sama dengan batas.','Periksa bagian “sama dengan” pada tanda ≥.'],0],
+    quiz:[['Simbol apa yang biasa digunakan untuk keputusan?',['Belah ketupat','Garis tanpa panah','Lingkaran kosong'],0,'Belah ketupat menunjukkan percabangan.'],['Nilai uji mana yang membedakan > 30 dari ≥ 30?',['29','30','31'],1,'Kedua kondisi berbeda tepat di batas, yaitu 30.']]
+  },
+  {
+    id:'ekonomi-prioritas', subject:'Ekonomi', level:'Kelas 10', title:'Kebutuhan dan skala prioritas',
+    goal:'Menyusun prioritas belanja dengan anggaran terbatas.',
+    material:['Skala prioritas adalah urutan pilihan berdasarkan kebutuhan dan situasi. Pertimbangkan tenggat, akibat jika ditunda, dan biaya.', 'Urutan dapat berubah jika keadaan berubah. Ongkos pulang hari ini bisa lebih mendesak daripada barang yang baru diperlukan bulan depan.'],
+    example:'Anggaran Rp30.000. Ongkos pulang Rp15.000, biaya cetak tugas untuk besok Rp10.000, dan camilan Rp12.000.',
+    steps:['Catat harga dan tenggat setiap kebutuhan.', 'Dahulukan ongkos pulang dan cetak tugas karena perlu segera. Totalnya Rp25.000.', 'Sisa Rp5.000. Tunda camilan atau pilih opsi yang sesuai dengan sisa anggaran.'],
+    pitfall:'Harga murah saja tidak menentukan prioritas. Pertimbangkan akibat bila pilihan itu ditunda.',
+    practice:['Dengan anggaran Rp30.000, pilihan mana yang memenuhi dua kebutuhan mendesak?',['Ongkos dan cetak tugas','Ongkos dan camilan'],['Tepat. Total Rp25.000 dan ongkos serta tugas terpenuhi.','Totalnya memang masih cukup, tetapi tugas besok belum tercetak.'],0],
+    quiz:[['Berapa sisa setelah membayar ongkos dan cetak?',['Rp5.000','Rp10.000','Rp15.000'],0,'Rp30.000 − Rp15.000 − Rp10.000 = Rp5.000.'],['Kapan urutan prioritas bisa berubah?',['Jika tenggat berubah','Tidak pernah','Hanya jika harga semua barang sama'],0,'Perubahan tenggat dapat mengubah mana yang mendesak.']]
+  },
+  {
+    id:'biologi-ekosistem', subject:'Biologi', level:'Kelas 10', title:'Ekosistem dan rantai makanan',
+    goal:'Mengidentifikasi produsen dan konsumen, lalu membaca arah perpindahan energi.',
+    material:['Ekosistem mencakup makhluk hidup dan lingkungan fisiknya. Cahaya dan air termasuk unsur tak hidup yang memengaruhi organisme.', 'Produsen seperti tumbuhan menggunakan cahaya untuk membuat bahan organik. Dalam rantai makanan, panah berjalan dari sumber makanan ke organisme yang memakannya.'],
+    example:'Padi → belalang → katak. Padi adalah produsen, belalang konsumen pertama, dan katak konsumen berikutnya.',
+    steps:['Mulai dari padi sebagai produsen.', 'Tarik panah dari padi ke belalang karena belalang memakan padi.', 'Tarik panah dari belalang ke katak karena katak memakan belalang.'],
+    pitfall:'Pada rantai makanan, arah panah menunjukkan perpindahan energi dari makanan ke pemakannya. Karena itu panah berjalan dari belalang ke katak.',
+    practice:['Katak memakan belalang. Bagaimana arah panahnya?',['Katak → belalang','Belalang → katak'],['Mulailah dari organisme yang dimakan.','Tepat. Energi berpindah dari belalang ke katak.'],1],
+    quiz:[['Mana produsen dalam contoh sawah?',['Padi','Belalang','Katak'],0,'Padi membuat bahan organik melalui fotosintesis.'],['Mana unsur tak hidup dalam ekosistem sawah?',['Katak','Padi','Cahaya matahari'],2,'Cahaya adalah faktor fisik dalam ekosistem.']]
+  }
+);
+
 const workedExamples = {
   mandarin: {
     steps: ['Ucapkan mā dengan suara tinggi dan rata. Gunakan sebagai pembanding.', 'Coba má. Mulai lebih rendah, lalu naikkan suara. Bandingkan dengan mà, yang dimulai tinggi lalu jatuh cepat.', 'Ucapkan mǎ sendirian. Turunkan suara sampai rendah, lalu naikkan sedikit. Dengarkan ulang keempat contoh sambil melihat tanda nadanya.'],
