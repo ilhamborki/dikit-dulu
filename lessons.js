@@ -10,6 +10,42 @@ const lessons = [
   {id:'kimia', subject:'Kimia', level:'Kelas 10', title:'Zat murni dan campuran', goal:'Membedakan zat murni dari campuran dan memilih cara pemisahan sederhana.', material:['Zat murni memiliki komposisi tetap, contohnya air murni. Campuran tersusun dari lebih dari satu zat dan komposisinya dapat berubah.','Penyaringan menahan partikel padat yang tidak larut. Penguapan pelarut dapat membantu memperoleh kembali zat terlarut yang tertinggal.'], example:'Campuran pasir dan air bisa disaring. Untuk mengambil garam dari larutan garam, air dapat diuapkan sehingga garam tertinggal.', quiz:[['Bagaimana memisahkan pasir dari air?',['Penyaringan','Pembekuan garam','Penambahan gula'],0,'Pasir tidak larut dan tertahan oleh penyaring.'],['Mengapa air garam termasuk campuran?',['Karena selalu berwarna','Karena kadar garamnya bisa berbeda','Karena hanya berisi satu zat'],1,'Perbandingan garam dan air dapat berubah.']]}
 ];
 
+lessons.push(
+  {
+    id:'mandarin-sapaan', subject:'Mandarin', level:'Pemula', title:'Sapaan dan perkenalan',
+    goal:'Menyapa dan bertanya nama dalam percakapan singkat.',
+    material:['你好 (nǐ hǎo) berarti halo. Saat diucapkan bersama, nada ketiga pada nǐ berubah menjadi nada naik, meski pinyin bakunya tetap ditulis nǐ hǎo.', '我叫 (wǒ jiào) berarti nama saya. Untuk bertanya nama, gunakan 你叫什么名字？(Nǐ jiào shénme míngzi?)'],
+    example:'A: 你好！我叫丽娜。Halo! Nama saya Lina. B: 你好！我叫安迪。Halo! Nama saya Andi.',
+    steps:['Sapa lawan bicara dengan nǐ hǎo.', 'Sebut nama dengan wǒ jiào diikuti nama Anda.', 'Tanya balik dengan nǐ jiào shénme míngzi?'],
+    pitfall:'Untuk menyebut nama, gunakan wǒ jiào, bukan nǐ jiào. Wǒ merujuk pada diri sendiri, sedangkan nǐ merujuk pada lawan bicara.',
+    audio:[['nǐ hǎo · halo','你好！'],['wǒ jiào Lìnà · nama saya Lina','我叫丽娜。'],['nǐ jiào shénme míngzi · siapa namamu?','你叫什么名字？']], lang:'zh-CN',
+    practice:['Bagaimana mengatakan “Nama saya Lina”?',['我叫丽娜。','你叫什么名字？'],['Tepat. Wǒ jiào diikuti nama.','Itu pertanyaan tentang nama lawan bicara.'],0],
+    quiz:[['Apa arti 你好?',['Halo','Nama saya','Terima kasih'],0,'Nǐ hǎo digunakan untuk menyapa.'],['Frasa mana yang menanyakan nama?',['你好！','我叫丽娜。','你叫什么名字？'],2,'Frasa ini berarti “Siapa namamu?”']]
+  },
+  {
+    id:'inggris-keluarga', subject:'Inggris', level:'Pemula', title:'Keluarga dan deskripsi orang',
+    goal:'Memperkenalkan anggota keluarga dan mendeskripsikannya dalam dua kalimat.',
+    material:['Gunakan “This is my …” untuk memperkenalkan seseorang. Contoh: “This is my sister” berarti “Ini saudara perempuan saya”.', 'Gunakan “She is” atau “He is” sebelum kata sifat. Contoh: “She is kind” berarti “Dia baik hati”.'],
+    example:'This is my sister, Maya. She is kind. (Ini saudara perempuan saya, Maya. Dia baik hati.)',
+    steps:['Pilih kata keluarga, misalnya sister atau brother.', 'Sebutkan orangnya dengan “This is my sister, Maya.”', 'Tambahkan satu sifat. Misalnya, “She is kind.”'],
+    pitfall:'Dalam deskripsi ini, is tetap diperlukan. Tulis “She is kind”, bukan “She kind”.',
+    audio:[['Perkenalan','This is my sister, Maya.'],['Deskripsi','She is kind.'],['Contoh lain','This is my brother, Leo. He is friendly.']], lang:'en-US',
+    practice:['Bagaimana mengatakan “Dia ramah” tentang Leo?',['He friendly.','He is friendly.'],['Tambahkan is di antara he dan friendly.','Tepat. He is diikuti kata sifat friendly.'],1],
+    quiz:[['Apa arti “my brother”?',['Saudara laki-laki saya','Teman saya','Saudara perempuan saya'],0,'Brother berarti saudara laki-laki.'],['Mana kalimat yang lengkap?',['She kind.','She is kind.','Is she kind.'],1,'Pernyataan ini memakai urutan she + is + kind.']]
+  },
+  {
+    id:'prancis-angka', subject:'Prancis', level:'Pemula', title:'Angka, waktu, dan tanggal',
+    goal:'Menyebut satu jam sederhana dan satu tanggal dalam bahasa Prancis.',
+    material:['Mulai dari angka 1–5: un, deux, trois, quatre, cinq. Saat menyebut satu jam, bentuknya une heure. Untuk jam dua atau lebih, gunakan heures sesuai jumlahnya.', 'Untuk tanggal, sebut angka lalu bulan, misalnya le trois mai (3 Mei). Khusus tanggal satu, gunakan le premier, misalnya le premier mai.'],
+    example:'Il est trois heures. (Sekarang pukul tiga.) Aujourd’hui, c’est le trois mai. (Hari ini tanggal 3 Mei.)',
+    steps:['Untuk jam, mulai dengan “Il est”.', 'Tambahkan “trois heures” untuk pukul tiga.', 'Untuk tanggal 3 Mei, ucapkan “le trois mai”. Ganti trois dengan premier jika tanggalnya 1 Mei.'],
+    pitfall:'Gunakan une heure untuk pukul satu. Untuk tanggal satu, gunakan premier, misalnya le premier mai.',
+    audio:[['Pukul satu','Il est une heure.'],['Pukul tiga','Il est trois heures.'],['Tanggal 1 Mei','Le premier mai.'],['Tanggal 3 Mei','Le trois mai.']], lang:'fr-FR',
+    practice:['Bagaimana menyebut tanggal 1 Mei?',['Le un mai.','Le premier mai.'],['Gunakan premier khusus untuk tanggal satu.','Tepat. Le premier mai berarti tanggal 1 Mei.'],1],
+    quiz:[['Apa arti “Il est trois heures”?',['Pukul satu','Pukul tiga','Tanggal tiga'],1,'Trois heures menyebut jam tiga.'],['Mana bentuk yang tepat untuk pukul satu?',['Il est une heure.','Il est un heure.','Il est le premier.'],0,'Une dipakai karena heure bergender feminin.']]
+  }
+);
+
 const workedExamples = {
   mandarin: {
     steps: ['Ucapkan mā dengan suara tinggi dan rata. Gunakan sebagai pembanding.', 'Coba má. Mulai lebih rendah, lalu naikkan suara. Bandingkan dengan mà, yang dimulai tinggi lalu jatuh cepat.', 'Ucapkan mǎ sendirian. Turunkan suara sampai rendah, lalu naikkan sedikit. Dengarkan ulang keempat contoh sambil melihat tanda nadanya.'],

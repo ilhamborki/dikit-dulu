@@ -16,5 +16,7 @@ function nextLesson(catalog, id) {
   const current = catalog.find(lesson => lesson.id === id);
   if (!current) return undefined;
   const track = catalog.filter(lesson => Boolean(lesson.audio) === Boolean(current.audio) && lesson.level === current.level);
-  return track[track.indexOf(current) + 1];
+  const following = track.slice(track.indexOf(current) + 1);
+  return following.find(lesson => lesson.subject === current.subject) ??
+    following.find(lesson => lesson.subject !== current.subject);
 }

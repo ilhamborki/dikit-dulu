@@ -22,14 +22,18 @@ test('finishing a module preserves completion when it is reopened', () => {
   assert.equal(vm.runInContext("recordProgress(recordProgress({}, 'fisika', true), 'fisika').status.fisika", context), 'done');
   assert.equal(vm.runInContext("recordProgress({}, 'mandarin').last", context), 'mandarin');
 });
-test('nine starter lessons have unique links and a valid quiz', () => {
+test('all lessons have unique links, complete activities, and language continuations', () => {
   const path = require('node:path').join(__dirname, 'lessons.js');
   assert.ok(fs.existsSync(path), 'lesson catalog is missing');
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(path, 'utf8'), context);
   const lessons = vm.runInContext('lessons', context);
-  assert.equal(lessons.length, 9);
-  assert.equal(new Set(lessons.map(l => l.id)).size, 9);
+  assert.ok(lessons.length >= 12);
+  assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  for (const [first, second] of [['mandarin','mandarin-sapaan'],['inggris','inggris-keluarga'],['prancis','prancis-angka']]) {
+    assert.equal(vm.runInContext(`nextLesson(lessons, '${first}').id`, context), second);
+  }
   for (const l of lessons) {
     assert.ok(l.goal && l.material.length && l.example && l.quiz.length >= 2);
     assert.ok(l.steps?.length >= 3, l.id + ' needs a worked example');
