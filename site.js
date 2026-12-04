@@ -23,7 +23,12 @@ function resumeCard() {
   const done = progress.status?.[last.id] === 'done';
   return `<section class="resume" aria-labelledby="resume-title"><div><h2 id="resume-title">${done ? 'Terakhir dipelajari' : 'Lanjut belajar'}</h2><p>${last.subject} · ${last.title}</p></div><a class="resume-action" href="#modul/${last.id}">${done ? 'Buka ulang modul' : 'Buka modul terakhir'}</a></section>`;
 }
-const entryLinks = '<div class="entry-links"><a class="entry language" href="#bahasa"><strong>Belajar Bahasa</strong><span>Mandarin, Inggris, dan Prancis</span></a><a class="entry school" href="#sma"><strong>Materi SMA</strong><span>Informatika, Matematika, Fisika, dan lainnya</span></a></div>';
+function subjectShelves() {
+  return Object.entries(catalogSubjects).map(([group, subjects]) => `<section class="subject-shelf" aria-labelledby="shelf-${group}">
+    <div class="shelf-heading"><h2 id="shelf-${group}">${group === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</h2><a href="#${group}">Lihat semua<span class="visually-hidden"> ${group === 'bahasa' ? 'bahasa' : 'materi SMA'}</span></a></div>
+    <ul>${subjects.map(([id, label, mark]) => `<li><a href="#${group}/${id}" class="subject-cover" data-cover="${id}"><span class="cover-mark" aria-hidden="true">${mark}</span><strong>${label}</strong></a></li>`).join('')}</ul>
+  </section>`).join('');
+}
 function timeline(subject, level, steps) {
   if (!steps.length) return '';
   return `<section class="timeline"><h2>${subject} <span>${level}</span></h2><ol>${steps.map(({lesson,position}) => {
@@ -39,20 +44,24 @@ function timeline(subject, level, steps) {
 
 const catalogFilters = {};
 function renderHome(route) {
-  if (!Object.hasOwn(ready, route)) {
-    main.innerHTML = '<section class="hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran, coba latihan, dan lihat alasannya.</p></section>' + resumeCard() + entryLinks;
+  const target = resolveCatalog(route);
+  if (!target) {
+    main.innerHTML = '<section class="hero collection-hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran dan mulai dari modul pertama, atau lanjutkan yang terakhir dibuka.</p></section>' + resumeCard() + subjectShelves();
     return;
   }
+  route = target.group;
+  const directSubject = target.subject;
   const language = route === 'bahasa';
   const reference = language ? languageLessons : schoolLessons;
   const planned = typeof roadmapTopics === 'undefined' ? [] : roadmapTopics.filter(topic => ready[route].includes(topic.level));
   const collection = [...reference, ...planned];
   const subjects = [...new Set(collection.map(lesson => lesson.subject))];
   if (!language && !subjects.includes('Matematika Tingkat Lanjut')) subjects.push('Matematika Tingkat Lanjut');
-  const state = catalogFilters[route] ??= {subjects:[], levels:[], query:''};
+  const state = directSubject ? {subjects:[directSubject], levels:[ready[route][directSubject === 'Matematika Tingkat Lanjut' ? 1 : 0]], query:''}
+    : (catalogFilters[route] ??= {subjects:[], levels:[], query:''});
   const options = (items, name) => items.map(value => `<label class="catalog-option"><input type="checkbox" name="${name}" value="${value}"> ${value}</label>`).join('');
-  main.innerHTML = `<section class="section catalog"><h1>${language ? 'Belajar Bahasa' : 'Materi SMA'}</h1>
-    <form class="catalog-filters"><fieldset><legend>Pilih mata pelajaran</legend><div class="catalog-options">${options(subjects,'subject')}</div></fieldset>
+  main.innerHTML = `<section class="section catalog">${directSubject ? `<div class="path-heading"><div><a href="#${route}">${language ? 'Semua bahasa' : 'Semua materi SMA'}</a><h1>${directSubject}</h1><p>Ikuti urutan modul atau cari topik yang ingin dipelajari.</p></div><span aria-hidden="true">${target.mark}</span></div>` : `<h1>${language ? 'Belajar Bahasa' : 'Materi SMA'}</h1>`}
+    <form class="catalog-filters"><fieldset ${directSubject ? 'hidden' : ''}><legend>Pilih mata pelajaran</legend><div class="catalog-options">${options(subjects,'subject')}</div></fieldset>
     <fieldset data-refine hidden><legend>Cari dan saring modul</legend><label for="module-search">Cari topik atau judul</label><input id="module-search" type="search" placeholder="Contoh: ${language ? 'sapaan' : 'energi'}">
     <fieldset><legend>${language ? 'Tingkat' : 'Kelas'} (opsional)</legend><div class="catalog-options">${options(ready[route],'level')}</div></fieldset>
     <button type="button" data-clear>Hapus pencarian dan filter</button></fieldset></form>
@@ -225,7 +234,7 @@ function render() {
   window.speechSynthesis?.cancel();
   const route = location.hash.slice(1);
   const lesson = lessons.find(item => route === 'modul/' + item.id);
-  const section = lesson ? (lesson.audio ? 'bahasa' : 'sma') : Object.hasOwn(ready, route) ? route : 'beranda';
+  const section = lesson ? (lesson.audio ? 'bahasa' : 'sma') : resolveCatalog(route)?.group ?? 'beranda';
   for (const link of document.querySelectorAll('[data-nav]')) {
     if (link.dataset.nav === section) link.setAttribute('aria-current', lesson ? 'location' : 'page');
     else link.removeAttribute('aria-current');

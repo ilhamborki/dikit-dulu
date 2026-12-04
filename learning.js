@@ -1,5 +1,18 @@
 'use strict';
 
+const catalogSubjects = {
+  bahasa: [['mandarin','Mandarin','你好'],['inggris','Inggris','Hello'],['prancis','Prancis','Bonjour']],
+  sma: [['informatika','Informatika','{ }'],['ekonomi','Ekonomi','Rp'],['matematika','Matematika Wajib','x²'],['matematika-lanjut','Matematika Tingkat Lanjut','∫'],['biologi','Biologi','DNA'],['fisika','Fisika','F = ma'],['kimia','Kimia','H₂O']]
+};
+
+function resolveCatalog(route) {
+  const [group, slug, extra] = route.split('/');
+  if (!Object.hasOwn(catalogSubjects, group) || extra !== undefined) return undefined;
+  if (!slug) return {group};
+  const item = catalogSubjects[group].find(([id]) => id === slug);
+  return item ? {group, subject:item[1], mark:item[2]} : undefined;
+}
+
 function filterModules(catalog, subjects, levels, query) {
   const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('id');
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);

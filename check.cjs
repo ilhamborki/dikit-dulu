@@ -2,6 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('a subject deep link opens the matching catalog and rejects unknown subjects', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
+  assert.equal(vm.runInContext("resolveCatalog('sma/kimia').subject", context), 'Kimia');
+  assert.equal(vm.runInContext("resolveCatalog('bahasa/kimia')", context), undefined);
+  assert.equal(vm.runInContext("resolveCatalog('bahasa').group", context), 'bahasa');
+});
 test('search preserves timeline position and planned topics follow available modules', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
