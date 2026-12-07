@@ -400,8 +400,38 @@ addTopic('Kimia','Kelas 12','kimia-asam-basa','Asam, basa, dan pH',
   ['Mana yang lebih asam: pH 2 atau pH 6?',['pH 2','pH 6'],['Tepat. pH lebih rendah berarti lebih asam.','Periksa arah skala: pH lebih tinggi berarti kurang asam.'],0],
   [['Apakah pH 9 pada 25 °C asam atau basa?',['Asam','Basa'],1,'pH 9 berada di atas titik netral.'],['Selisih satu unit pH menunjukkan faktor berapa?',['2','10'],1,'Satu unit pada skala log basis 10 berarti faktor sepuluh.']]);
 
+addTopic('Mandarin','Pemula','mandarin-keluarga','Keluarga dan kata penggolong',
+  'Memperkenalkan anggota keluarga dan menyebut jumlah orang dalam rumah tangga.',
+  '爸爸 bàba berarti ayah, 妈妈 māma berarti ibu, dan 哥哥 gēge berarti kakak laki-laki. Dalam 我家有三口人, 口 kǒu digunakan untuk menghitung anggota keluarga.',
+  '我家有三口人：爸爸、妈妈和我。Wǒ jiā yǒu sān kǒu rén: bàba, māma hé wǒ. Keluarga saya terdiri dari tiga orang: ayah, ibu, dan saya.',
+  ['Mulai dengan 我家有, yang berarti keluarga saya punya.','Tambahkan jumlah dan penggolong: 三口人.','Sebut anggota keluarga dan gunakan 和 sebelum unsur terakhir.'],
+  'Saat menggunakan pola 三口人, 口 berfungsi sebagai penggolong. Arti harfiahnya “mulut”, tetapi di sini yang dihitung adalah orang.',
+  ['Bagaimana menyebut empat anggota keluarga?',['四口人','四杯人'],['Tepat. 口 cocok untuk konteks anggota keluarga.','杯 dipakai antara lain untuk menghitung minuman dalam cangkir.'],0],
+  [['Apa arti 爸爸?',['Ayah','Kakak'],0,'爸爸 dibaca bàba.'],['Apa arti 和 dalam 妈妈和我?',['Dan','Punya'],0,'和 menghubungkan ibu dan saya.']],
+  'zh-CN',[['Tiga anggota keluarga','我家有三口人。'],['Ayah, ibu, dan saya','爸爸、妈妈和我。']]);
+
+addTopic('Mandarin','Pemula','mandarin-makanan','Memesan makanan',
+  'Memesan satu makanan dan satu minuman dengan sopan.',
+  'Gunakan 我想要 wǒ xiǎng yào untuk menyatakan pesanan. 碗 wǎn berarti mangkuk dan 杯 bēi berarti gelas atau cangkir. 请 qǐng membuat permintaan lebih sopan.',
+  '请给我一碗面和一杯水。Qǐng gěi wǒ yì wǎn miàn hé yì bēi shuǐ. Tolong beri saya semangkuk mi dan segelas air.',
+  ['Mulai dengan 请给我, “tolong beri saya”.','Sebut makanan dengan 一碗面.','Tambahkan 和一杯水 untuk memesan air juga.'],
+  'Gunakan kata penggolong yang cocok dengan wadah. 一杯水 adalah segelas air, sedangkan 一碗面 adalah semangkuk mi.',
+  ['Bagaimana menyebut “segelas air”?',['一碗水','一杯水'],['碗 berarti mangkuk.','Tepat. 杯 menunjukkan gelas atau cangkir.'],1],
+  [['Apa fungsi 请?',['Menyatakan permintaan sopan','Menanyakan jumlah'],0,'请 dapat berarti tolong.'],['Apa yang dipesan dalam 一碗面?',['Semangkuk mi','Segelas air'],0,'面 di sini berarti mi.']],
+  'zh-CN',[['Pesanan lengkap','请给我一碗面和一杯水。'],['Saya ingin semangkuk mi','我想要一碗面。']]);
+
+addTopic('Mandarin','Pemula','mandarin-arah','Menanyakan arah',
+  'Menanyakan lokasi dan memahami instruksi lurus, kiri, atau kanan.',
+  '请问，…在哪儿？(Qǐngwèn, … zài nǎr?) menanyakan lokasi dengan sopan. 一直走 berarti jalan terus, 左转 belok kiri, dan 右转 belok kanan.',
+  '请问，车站在哪儿？ Di mana stasiun? 一直走，然后左转。 Jalan terus, lalu belok kiri.',
+  ['Mulai pertanyaan dengan 请问.','Masukkan tujuan sebelum 在哪儿, misalnya 车站.','Ikuti dua petunjuk secara urut: 一直走 lalu 左转.'],
+  '左 adalah kiri dan 右 adalah kanan. Kata 然后 (ránhòu) menghubungkan langkah berikutnya.',
+  ['Anda mendengar 右转. Apa yang harus dilakukan?',['Belok kiri','Belok kanan'],['左转 berarti belok kiri.','Tepat. 右 berarti kanan.'],1],
+  [['Apa arti 车站在哪儿？',['Di mana stasiun?','Kapan kereta berangkat?'],0,'在哪儿 menanyakan lokasi.'],['Apa langkah pertama pada 一直走，然后左转？',['Jalan terus','Belok kiri'],0,'然后 menandai langkah yang dilakukan sesudahnya.']],
+  'zh-CN',[['Tanya lokasi stasiun','请问，车站在哪儿？'],['Jalan terus lalu belok kiri','一直走，然后左转。']]);
+
 const prerequisiteSequences = [
-  ['mandarin','mandarin-sapaan','mandarin-jam','mandarin-tanggal','mandarin-hanzi'],
+  ['mandarin','mandarin-sapaan','mandarin-jam','mandarin-tanggal','mandarin-hanzi','mandarin-keluarga','mandarin-makanan','mandarin-arah'],
   ['inggris','inggris-keluarga','inggris-rutinitas','inggris-jadwal'],
   ['prancis','prancis-angka','prancis-artikel','prancis-etre-avoir'],
   ['fisika-vektor-gerak','fisika-newton'],

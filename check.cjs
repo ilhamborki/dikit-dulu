@@ -2,6 +2,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('Mandarin beginner path covers eight modules and has no pending topics', () => {
+  const context = vm.createContext({});
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','learning.js']) {
+    vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
+  }
+  assert.equal(vm.runInContext("learningTrack(lessons, 'Mandarin', 'Pemula').length", context), 8);
+  assert.equal(vm.runInContext("learningTrack(roadmapTopics, 'Mandarin', 'Pemula').length", context), 0);
+  assert.equal(vm.runInContext("nextLesson(lessons, 'mandarin-makanan').id", context), 'mandarin-arah');
+  const audio = fs.readFileSync(require('node:path').join(__dirname, 'mandarin-empat-nada.ogg'));
+  assert.equal(audio.subarray(0, 4).toString(), 'OggS');
+});
 test('a subject deep link opens the matching catalog and rejects unknown subjects', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);

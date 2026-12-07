@@ -1,7 +1,6 @@
 'use strict';
 const pendingTopics = {
   Mandarin: {
-    Pemula: 'Keluarga dan kata penggolong|Memesan makanan|Menanyakan arah',
     Menengah: 'Membandingkan dengan 比|Membaca dialog dan pesan|Menjelaskan rencana|Menulis pesan singkat|Merangkum audio pendek',
     Lanjutan: 'Membaca artikel dan mengenali sudut pandang|Menyimak wawancara|Menulis tanggapan argumentatif|Presentasi dan tanya jawab'
   },
