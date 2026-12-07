@@ -64,19 +64,24 @@ function openDetails(id, trigger) {
     <h3>Isi modul</h3><ol class="detail-episodes">${moduleSections(lesson).map(([target,label,description],index) => `<li><a data-section-link="${target}" href="#modul/${id}"><span class="episode-number" aria-hidden="true">${index+1}</span><span class="episode-thumb" aria-hidden="true" style="${coverStyle(cover.colors)}">${cover.glyph}</span><span><strong>${label}</strong><small>${description}</small></span><span class="episode-status">${target === 'quiz-heading' && progress.status?.[id] === 'done' ? 'Selesai' : 'Belum'}</span></a></li>`).join('')}</ol></div>`;
   document.body.append(infoDialog);
   const dialog = infoDialog;
-  const close = () => dialog.close();
+  const close = () => closeAnimatedDialog(dialog,() => { if (trigger.isConnected) trigger.focus(); });
   dialog.querySelector('.detail-close').addEventListener('click',close);
+  dialog.addEventListener('cancel',event => { event.preventDefault(); close(); });
   dialog.addEventListener('click',event => {
     if (event.target === dialog) close();
     const link = event.target.closest('a[href^="#modul/"]');
     if (!link) return;
-    destinationSection = link.dataset.sectionLink;
-    if (location.hash === link.hash) {
-      event.preventDefault();
-      close();
-      if (destinationSection) document.getElementById(destinationSection)?.focus();
-      destinationSection = undefined;
-    } else close();
+    if (dialog.classList.contains('dialog-leaving')) { event.preventDefault(); return; }
+    event.preventDefault();
+    dialog.addEventListener('close',() => {
+      destinationSection = link.dataset.sectionLink;
+      if (location.hash !== link.hash) location.hash = link.hash;
+      else {
+        if (destinationSection) document.getElementById(destinationSection)?.focus();
+        destinationSection = undefined;
+      }
+    },{once:true});
+    close();
   });
   dialog.querySelector('[data-preview-audio]')?.addEventListener('click',() => {
     if (audio) {
@@ -92,11 +97,13 @@ function openDetails(id, trigger) {
   });
   dialog.addEventListener('close',() => {
     window.speechSynthesis?.cancel();
+    if (dialog.contains(saveToast)) document.body.append(saveToast);
     dialog.remove();
     if (infoDialog === dialog) infoDialog = null;
     if (trigger.isConnected) trigger.focus();
   },{once:true});
   dialog.showModal();
+  animateDetails(dialog,lesson);
 }
 function enhanceDesign(route,lesson) {
   const hero = main.querySelector('.feature-stage');
@@ -129,6 +136,7 @@ function enhanceDesign(route,lesson) {
       if (!first) continue;
       card.parentElement.insertAdjacentHTML('beforeend',`<div class="cover-details"><div><a class="round-action poster-play" href="#modul/${first.id}" aria-label="Buka ${first.title}">${lineIcon('play')}</a>${saveButton(first.id)}<button type="button" class="round-action" data-info="${first.id}" aria-label="Info ${first.title}">${lineIcon('info')}</button></div><strong>${first.title}</strong><small>${first.subject} · Materi · Latihan · Kuis</small></div>`);
     }
+    animateHome(hero);
   }
   if (lesson) {
     const article = main.querySelector('.lesson');
@@ -154,6 +162,7 @@ function enhanceDesign(route,lesson) {
     if (player) {
       player.setAttribute('preload','none');
       player.insertAdjacentHTML('afterbegin',`<source src="${toneMp3}" type="audio/mpeg">`);
+      wireLessonAudio(player,article);
     }
     if (destinationSection) {
       const target = document.getElementById(destinationSection);
@@ -175,6 +184,7 @@ document.addEventListener('click',event => {
     const remove = savedIds.includes(id);
     savedIds = remove ? savedIds.filter(item => item !== id) : [...savedIds,id];
     try { localStorage.setItem(savedKey,JSON.stringify(savedIds)); } catch {}
+    showSaveToast(remove);
     for (const current of document.querySelectorAll('[data-save]')) {
       if (current.dataset.save !== id) continue;
       const replacement = saveElement(id);
@@ -188,14 +198,21 @@ document.addEventListener('click',event => {
   if (button.dataset.designJump) document.getElementById(button.dataset.designJump)?.focus();
 });
 const searchToggle = document.getElementById('nav-search');
+let lastScroll = scrollY;
+let openSearchOnRoute = false;
 function synchronizeNav() {
   document.body.classList.toggle('past-hero-top',scrollY > 40);
+  if (scrollY <= 300 || scrollY < lastScroll || document.body.classList.contains('search-expanded'))
+    document.body.classList.remove('nav-concealed');
+  else if (scrollY > lastScroll && !document.querySelector('header').contains(document.activeElement))
+    document.body.classList.add('nav-concealed');
+  lastScroll = scrollY;
 }
 window.addEventListener('scroll',synchronizeNav,{passive:true});
 searchToggle.addEventListener('click',() => {
   if (!document.getElementById('home-query')) {
+    openSearchOnRoute = true;
     location.hash = 'beranda';
-    window.addEventListener('hashchange',openNavSearch,{once:true});
   } else if (searchToggle.getAttribute('aria-expanded') === 'true') {
     closeNavSearch();
   } else openNavSearch();
@@ -204,6 +221,7 @@ function openNavSearch() {
   const field = document.getElementById('home-query');
   if (!field) return;
   document.body.classList.add('search-expanded');
+  document.body.classList.remove('nav-concealed');
   searchToggle.setAttribute('aria-expanded','true');
   field.focus({preventScroll:true});
 }
@@ -227,4 +245,204 @@ window.addEventListener('hashchange',() => {
 document.addEventListener('input',event => {
   if (event.target.id === 'home-query') document.body.classList.toggle('search-results',Boolean(event.target.value.trim()));
 });
+window.removeEventListener('hashchange',render);
+window.addEventListener('hashchange',event => {
+  for (const player of main.querySelectorAll('audio')) player.pause();
+  heroAudio = null;
+  const update = () => {
+    render(event);
+    if (openSearchOnRoute) { openSearchOnRoute = false; openNavSearch(); }
+  };
+  if (motionAllowed() && typeof document.startViewTransition === 'function') document.startViewTransition(update);
+  else {
+    update();
+    main.animate?.(motionAllowed() ? [{opacity:.45,transform:'translateY(8px)'},{opacity:1,transform:'none'}] : [{opacity:.85},{opacity:1}],{duration:150,easing:motionEase});
+  }
+});
+
+const motionPreference = matchMedia('(prefers-reduced-motion: no-preference)');
+const motionAllowed = () => motionPreference.matches;
+const motionEase = 'cubic-bezier(.22, 1, .36, 1)';
+const tonesMarkup = () => toneLines.map((line,index) =>
+  `<div><svg viewBox="0 0 40 32" aria-hidden="true"><path d="${line}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span>${['mā','má','mǎ','mà'][index]}</span></div>`).join('');
+let heroAudio;
+let rowObserver;
+let heroSeen = false;
+function drawTones(group,duration,stagger,withLabels = false) {
+  if (!motionAllowed() || !group) return;
+  group.querySelectorAll('path').forEach((path,index) => {
+    const length = path.getTotalLength();
+    path.style.strokeDasharray = String(length);
+    path.animate([{strokeDashoffset:length},{strokeDashoffset:0}],{duration,delay:index*stagger,easing:motionEase,fill:'backwards'});
+    if (withLabels) path.closest('div').querySelector('span')?.animate([{opacity:0},{opacity:1}],
+      {duration:200,delay:duration+index*stagger+200,fill:'backwards',easing:motionEase});
+  });
+}
+function easedFraction(x) {
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 15; i++) {
+    const t = (lo + hi) / 2, u = 1-t;
+    if (3*u*u*t*.22 + 3*u*t*t*.36 + t*t*t < x) lo = t; else hi = t;
+  }
+  return 1 - (1-(lo+hi)/2)**3;
+}
+function animateProgress(node,value,write) {
+  if (!motionAllowed()) { write(value); return; }
+  write(0);
+  let started;
+  function frame(now) {
+    if (!node.isConnected) return;
+    started ??= now;
+    const fraction = Math.min(1,(now-started)/800);
+    write(fraction === 1 || !motionAllowed() ? value : value*easedFraction(fraction));
+    if (fraction < 1 && motionAllowed()) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function animateHome(hero) {
+  rowObserver?.disconnect();
+  let seen = heroSeen;
+  try { seen ||= sessionStorage.getItem('dikit-dulu-hero-motion') === '1'; } catch {}
+  if (!seen && motionAllowed()) {
+    heroSeen = true;
+    try { sessionStorage.setItem('dikit-dulu-hero-motion','1'); } catch {}
+    drawTones(hero.querySelector('.feature-tones'),900,150,true);
+    [...hero.querySelector('.feature-copy').children].forEach((node,index) => node.animate(
+      [{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],
+      {duration:600,delay:index*80,easing:motionEase,fill:'backwards'}));
+  }
+  const rows = main.querySelectorAll('#home-collections > section');
+  if (motionAllowed() && 'IntersectionObserver' in window) {
+    rowObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        rowObserver.unobserve(entry.target);
+        entry.target.classList.remove('motion-wait');
+        entry.target.classList.add('motion-arrive');
+        entry.target.querySelectorAll('li,.resume-poster').forEach((card,index) => {
+          if (index < 8) card.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],
+            {duration:600,delay:index*40,easing:motionEase,fill:'backwards'});
+        });
+        const bar = entry.target.querySelector('progress');
+        if (bar) animateProgress(bar,bar.value,value => { bar.value = value; });
+      }
+    },{threshold:.15});
+    for (const row of rows) {
+      row.classList.add('motion-wait');
+      rowObserver.observe(row);
+    }
+  }
+  const tones = hero.querySelector('.feature-tones');
+  const button = makeAudioButton('Dengarkan empat nada');
+  hero.append(button);
+  heroAudio = document.createElement('audio');
+  heroAudio.preload = 'none';
+  heroAudio.innerHTML = `<source src="${toneMp3}" type="audio/mpeg"><source src="mandarin-empat-nada.ogg" type="audio/ogg">`;
+  hero.append(heroAudio);
+  wireTonePlayer(heroAudio,button,[...tones.children]);
+}
+function makeAudioButton(label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'round-action tone-play';
+  button.setAttribute('aria-label',label);
+  button.setAttribute('title',label);
+  button.setAttribute('aria-pressed','false');
+  button.innerHTML = lineIcon('play') + '<span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  return button;
+}
+function wireTonePlayer(player,button,tones) {
+  function update() {
+    const playing = !player.paused && !player.ended;
+    button.setAttribute('aria-pressed',String(playing));
+    button.setAttribute('aria-label',playing ? 'Jeda rekaman empat nada' : 'Dengarkan empat nada');
+    const active = playing && Number.isFinite(player.duration) && player.duration > 0
+      ? Math.min(3,Math.floor(player.currentTime/player.duration*4)) : -1;
+    tones.forEach((tone,index) => {
+      tone.classList.toggle('tone-current',active === index);
+      tone.classList.toggle('tone-quiet',active >= 0 && active !== index);
+    });
+  }
+  button.addEventListener('click',() => {
+    if (!player.paused) player.pause();
+    else player.play().catch(() => { button.title = 'Audio belum dapat diputar'; });
+  });
+  for (const event of ['loadedmetadata','play','pause','ended','timeupdate','seeking']) player.addEventListener(event,update);
+}
+function wireLessonAudio(player,article) {
+  const button = makeAudioButton('Dengarkan empat nada');
+  player.before(button);
+  wireTonePlayer(player,button,[...article.querySelectorAll('.tone-grid li')]);
+}
+function animateDetails(dialog,lesson) {
+  dialog.classList.add('dialog-arriving');
+  dialog.querySelectorAll('.detail-episodes li').forEach((item,index) => item.style.setProperty('--episode-index',index));
+  if (lesson.id === 'mandarin') {
+    dialog.querySelector('.detail-glyph')?.insertAdjacentHTML('afterend',`<div class="detail-tones" aria-hidden="true">${tonesMarkup()}</div>`);
+    drawTones(dialog.querySelector('.detail-tones'),600,0);
+  }
+  const label = dialog.querySelector('.detail-progress');
+  const bar = document.createElement('progress');
+  bar.max = 100;
+  bar.setAttribute('aria-label','Progres kuis');
+  label.after(bar);
+  animateProgress(bar,percent(lesson),value => {
+    label.textContent = `Progres kuis ${Math.round(value)}%`;
+    bar.value = value;
+  });
+}
+function closeAnimatedDialog(dialog,restoreFocus) {
+  if (!dialog.open || dialog.classList.contains('dialog-leaving')) return;
+  const finish = () => {
+    if (!dialog.open) return;
+    dialog.close();
+    restoreFocus();
+  };
+  if (!motionAllowed()) { finish(); return; }
+  dialog.classList.remove('dialog-arriving');
+  dialog.classList.add('dialog-leaving');
+  dialog.addEventListener('animationend',event => { if (event.target === dialog) finish(); });
+  setTimeout(finish,230);
+}
+const saveToast = document.createElement('div');
+saveToast.className = 'save-toast';
+saveToast.setAttribute('role','status');
+saveToast.setAttribute('aria-live','polite');
+document.body.append(saveToast);
+let toastTimer;
+let toastEnd;
+function showSaveToast(remove) {
+  clearTimeout(toastTimer);
+  clearTimeout(toastEnd);
+  (infoDialog?.open ? infoDialog : document.body).append(saveToast);
+  saveToast.className = 'save-toast';
+  void saveToast.offsetWidth;
+  saveToast.innerHTML = lineIcon('check') + (remove ? 'Dihapus dari Daftarku' : 'Ditambahkan ke Daftarku');
+  saveToast.classList.add('toast-visible');
+  toastTimer = setTimeout(() => {
+    saveToast.classList.add('toast-leaving');
+    toastEnd = setTimeout(() => { saveToast.className = 'save-toast'; saveToast.replaceChildren(); },motionAllowed() ? 200 : 150);
+  },2500);
+}
+function animateChange(node,frames,duration=200) {
+  if (node?.isConnected && motionAllowed()) node.animate(frames,{duration,easing:motionEase,fill:'backwards'});
+}
+new MutationObserver(records => {
+  const roots = new Set(records.map(record => record.target));
+  for (const node of roots) {
+    if (node.matches?.('.home-search ul')) [...node.children].forEach((item,index) => {
+      if (motionAllowed()) item.animate([{opacity:0},{opacity:1}],{duration:200,delay:index*30,easing:motionEase,fill:'backwards'});
+    });
+    if (node.matches?.('.home-search [role=status]')) animateChange(node,[{opacity:.3},{opacity:1}],150);
+    if (node.id === 'score' && node.textContent.startsWith('Skor:')) animateChange(node,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],320);
+    if (!node.matches?.('.feedback[data-quiz-result]')) continue;
+    const choice = node.closest('fieldset')?.querySelector('input:checked')?.parentElement;
+    if (!choice) continue;
+    if (node.dataset.quizResult === 'retry') {
+      animateChange(choice,[0,-6,6,-4,0].map(x => ({transform:`translateX(${x}px)`})),300);
+      animateChange(node,[{opacity:0},{opacity:1}],200);
+    }
+  }
+}).observe(main,{subtree:true,childList:true});
+document.documentElement.classList.add('js-motion');
 render();

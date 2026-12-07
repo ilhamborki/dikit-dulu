@@ -1,4 +1,11 @@
 :root {
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --dur-1:120ms;
+  --dur-2:200ms;
+  --dur-3:320ms;
+  --dur-4:600ms;
   color-scheme: dark;
   --bg:#0b0f0c;
   --surface:#141a16;
@@ -33,7 +40,7 @@ body,body.browse-home {
   --retry-bg:#281e11;
 }
 [hidden]{display:none!important}
-h1,h2,h3,.brand,.cover-mark,.path-number,.detail-glyph{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.027em}
+h1,h2,h3,.brand,.cover-mark,.path-number,.detail-glyph{font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;letter-spacing:-.027em}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 body>header{position:absolute;z-index:5;inset:0 0 auto;background:transparent;border:0;transition:background-color 200ms}
 body.past-hero-top>header{position:fixed;background:var(--bg)}
@@ -204,4 +211,84 @@ input[type=search]#module-search{background:var(--surface-2);color:var(--text)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
   .subject-cover:is(:hover,:focus-visible),.subject-shelf li:is(:hover,:focus-within) .subject-cover{transform:none}
+}
+.mandarin-path ol{padding-inline-end:var(--gutter)}
+.mandarin-path li{flex-basis:250px}
+.path-poster{padding-top:14px}
+.resume-art>span{opacity:0}
+.resume-poster:is(:hover,:focus-visible) .resume-art>span{opacity:1}
+.tone-play{position:relative;flex:none}
+.feature-stage>.tone-play{position:absolute;inset:auto var(--gutter) 4.4rem auto;z-index:3}
+.tone-recording>.tone-play{margin-bottom:.5rem}
+.equalizer{display:none;align-items:center;gap:3px;height:18px}
+.equalizer i{width:3px;height:18px;background:currentColor;border-radius:2px;transform:scaleY(.45)}
+.tone-play[aria-pressed=true]>.equalizer{display:flex}
+.tone-play[aria-pressed=true]>svg{display:none}
+.feature-tones .tone-current,.tone-grid .tone-current{opacity:1}
+.feature-tones .tone-quiet,.tone-grid .tone-quiet{opacity:.3}
+.tone-current svg path{stroke:var(--accent);stroke-width:2.5}
+.detail-tones{position:absolute;right:4rem;top:3rem;display:grid;grid-template-columns:repeat(2,1fr);width:min(45%,290px);gap:.25rem;color:var(--accent);pointer-events:none}
+.detail-tones div{position:relative;text-align:center}
+.detail-tones svg{width:70%;height:auto;display:block;margin:auto}
+.detail-banner:has(.detail-tones) .detail-glyph{display:none}
+.detail-info progress{width:min(100%,240px);height:5px;accent-color:var(--accent)}
+.save-toast{position:fixed;z-index:12;bottom:1.5rem;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100% - 2rem);padding:.6rem .9rem;display:flex;align-items:center;gap:.55rem;border-radius:8px;background:#f2f5ef;color:#0b0f0c;font-weight:700;opacity:0;pointer-events:none}
+.save-toast.toast-visible{opacity:1}
+.question:has(.feedback[data-quiz-result=correct]) label:has(:checked){border-color:var(--accent)}
+.question:has(.feedback[data-quiz-result=retry]) label:has(:checked){border-color:#f59e0b}
+.question:has(.feedback[data-quiz-result=correct]) label:has(:checked)::after{content:"";margin-left:auto;width:24px;height:24px;flex:none;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%230b0f0c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center}
+@media (hover:none),(pointer:coarse){
+  .resume-art>span{opacity:1;inset:auto .5rem .5rem auto;width:28px;height:28px}
+  .resume-art>span svg{width:15px}
+}
+@media(max-width:768px){
+  .mandarin-path li{flex-basis:200px}
+  .feature-stage>.tone-play{inset:calc(var(--nav-height) + 96px) var(--gutter) auto auto}
+}
+@media(prefers-reduced-motion:no-preference){
+  .js-motion .motion-wait:not(:focus-within){opacity:0;transform:translateY(24px)}
+  .motion-arrive{animation:row-arrive var(--dur-4) var(--ease-out) both}
+  @keyframes row-arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  body>header{transition:transform var(--dur-3) var(--ease-out)}
+  .nav-concealed:not(.search-expanded)>header:not(:focus-within){transform:translateY(-100%)}
+  .feature-actions>:active,.detail-actions>:active{transform:scale(.97);transition:transform var(--dur-1) var(--ease-out)}
+  .resume-art>span{transition:opacity var(--dur-2) var(--ease-out)}
+  .module-dialog.dialog-arriving{animation:dialog-in var(--dur-3) var(--ease-out) both}
+  .module-dialog.dialog-arriving::backdrop{animation:backdrop-in var(--dur-2) var(--ease-out) both}
+  .module-dialog.dialog-leaving{animation:dialog-out var(--dur-2) var(--ease-in) both}
+  .module-dialog.dialog-leaving::backdrop{animation:backdrop-out var(--dur-2) var(--ease-in) both}
+  @keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes dialog-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.96)}}
+  @keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+  @keyframes backdrop-out{from{opacity:1}to{opacity:0}}
+  .dialog-arriving .detail-episodes li{animation:episode-in var(--dur-3) var(--ease-out) both;animation-delay:calc(var(--episode-index,0)*30ms)}
+  @keyframes episode-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .tone-play[aria-pressed=true] .equalizer i{animation:equalize 900ms ease-in-out infinite alternate}
+  .equalizer i:nth-child(2){animation-delay:-280ms}
+  .equalizer i:nth-child(3){animation-delay:-500ms}
+  .equalizer i:nth-child(4){animation-delay:-160ms}
+  @keyframes equalize{from{transform:scaleY(.333)}to{transform:scaleY(1)}}
+  .question:has(.feedback[data-quiz-result]) label:has(:checked){transition:border-color var(--dur-2) var(--ease-out)}
+  .question:has(.feedback[data-quiz-result=correct]) label:has(:checked)::after{animation:quiz-check 300ms var(--ease-spring) both}
+  @keyframes quiz-check{from{transform:scale(0)}to{transform:scale(1)}}
+  .save-toast.toast-visible{animation:toast-in var(--dur-3) var(--ease-out) both}
+  .save-toast.toast-leaving{animation:toast-out var(--dur-2) var(--ease-in) both}
+  @keyframes toast-in{from{transform:translateY(80px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes toast-out{to{transform:translateY(80px);opacity:0}}
+  main{view-transition-name:learning-page}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  ::view-transition-old(learning-page){animation:backdrop-out 220ms var(--ease-in) both}
+  ::view-transition-new(learning-page){animation:episode-in 220ms var(--ease-out) both}
+}
+.subject-cover,.subject-cover .cover-mark,.cover-details{transition:none}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .browse-home .subject-cover{transition:transform var(--dur-2) var(--ease-out)}
+  .subject-cover .cover-mark{transform-origin:center;transition:transform var(--dur-2) var(--ease-out)}
+  .subject-shelf li:is(:hover,:focus-within) .cover-mark{transform:scale(1.06)}
+  .cover-details{transform:translateY(-6px);transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
+  .subject-shelf li:is(:hover,:focus-within) .cover-details{transform:none;transition-delay:400ms}
+}
+@media(prefers-reduced-motion:reduce){
+  .js-motion .motion-wait{opacity:1;transform:none}
+  .nav-concealed>header{transform:none}
 }
