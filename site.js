@@ -34,6 +34,16 @@ function subjectShelves() {
   </section>`).join('');
 }
 
+function featuredLesson() {
+  const lesson = lessons.find(item => item.id === 'mandarin');
+  return `<section class="feature-stage" aria-labelledby="feature-title">
+    <div class="feature-copy"><p class="feature-meta">Mandarin · Pemula</p><h1 id="feature-title">${lesson.title}</h1>
+    <p>Dengarkan empat nada, lihat arah suaranya, lalu coba bedakan <em lang="zh-Latn">má</em> dan <em lang="zh-Latn">mà</em>.</p>
+    <div class="feature-actions"><a class="feature-start" href="#modul/mandarin">Mulai modul</a><a href="#bahasa/mandarin">Lihat jalur Mandarin</a></div></div>
+    <div class="feature-art" aria-hidden="true"><div class="feature-tones">${toneLines.map((line,i) => `<div><svg viewBox="0 0 40 32"><path d="${line}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"/></svg><span>${['mā','má','mǎ','mà'][i]}</span></div>`).join('')}</div></div>
+  </section>`;
+}
+
 function wireShelves() {
   for (const shelf of main.querySelectorAll('.subject-shelf')) {
     const row = shelf.querySelector('ul');
@@ -79,7 +89,7 @@ const catalogFilters = {};
 function renderHome(route) {
   const target = resolveCatalog(route);
   if (!target) {
-    main.innerHTML = '<section class="hero collection-hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran dan mulai dari modul pertama, atau lanjutkan yang terakhir dibuka.</p></section>' + resumeCard() + subjectShelves();
+    main.innerHTML = featuredLesson() + resumeCard() + subjectShelves();
     wireShelves();
     return;
   }
@@ -269,11 +279,12 @@ function renderLesson(lesson) {
   }
 }
 
-function render() {
+function render(event) {
   window.speechSynthesis?.cancel();
   const route = location.hash.slice(1);
   const lesson = lessons.find(item => route === 'modul/' + item.id);
   const section = lesson ? (lesson.audio ? 'bahasa' : 'sma') : resolveCatalog(route)?.group ?? 'beranda';
+  document.body.classList.toggle('browse-home', !lesson && !route.startsWith('modul/') && section === 'beranda');
   for (const link of document.querySelectorAll('[data-nav]')) {
     if (link.dataset.nav === section) link.setAttribute('aria-current', lesson ? 'location' : 'page');
     else link.removeAttribute('aria-current');
@@ -287,7 +298,7 @@ function render() {
   selectedCover = '';
   document.title = lesson ? lesson.title + ' · Dikit Dulu' : 'Dikit Dulu';
   const heading = main.querySelector('h1,h2');
-  if (heading) {
+  if (heading && event) {
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
   }
