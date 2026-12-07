@@ -112,7 +112,7 @@ const catalogFilters = {};
 function renderHome(route) {
   const target = resolveCatalog(route);
   if (!target) {
-    main.innerHTML = featuredLesson() + resumeCard() + homeSearch() + subjectShelves();
+    main.innerHTML = featuredLesson() + homeSearch() + '<div id="home-collections">' + resumeCard() + subjectShelves() + '</div>';
     wireHomeSearch();
     wireShelves();
     return;
@@ -247,6 +247,7 @@ function renderLesson(lesson) {
       field.hidden = false;
       const message = field.querySelector('.feedback');
       const wrong = attempt.wrong.includes(index);
+      message.dataset.quizResult = wrong ? 'retry' : 'correct';
       message.textContent = (wrong ? 'Belum tepat. ' : 'Benar. ') + lesson.quiz[index][3];
       if (wrong) {
         const example = document.createElement('button');
@@ -265,7 +266,9 @@ function renderLesson(lesson) {
       const redo = !onlyWrong || currentAttempt.wrong.includes(index);
       field.hidden = !redo;
       if (redo) for (const input of field.querySelectorAll('input')) input.checked = false;
-      field.querySelector('.feedback').textContent = '';
+      const feedback = field.querySelector('.feedback');
+      feedback.textContent = '';
+      delete feedback.dataset.quizResult;
     }
     scoreLine.textContent = onlyWrong ? 'Jawab kembali soal yang keliru. Jawaban benar tetap tersimpan.' : '';
     main.querySelector('#quiz-heading').focus();
@@ -276,7 +279,10 @@ function renderLesson(lesson) {
   form.addEventListener('change', () => {
     if (afterQuiz.hidden) return;
     scoreLine.textContent = '';
-    for (const feedback of form.querySelectorAll('.feedback')) feedback.textContent = '';
+    for (const feedback of form.querySelectorAll('.feedback')) {
+      feedback.textContent = '';
+      delete feedback.dataset.quizResult;
+    }
     afterQuiz.hidden = true;
   });
   form.addEventListener('submit', event => {
@@ -340,8 +346,9 @@ function render(event) {
   window.speechSynthesis?.cancel();
   const route = location.hash.slice(1);
   const lesson = lessons.find(item => route === 'modul/' + item.id);
-  const section = lesson ? (lesson.audio ? 'bahasa' : 'sma') : resolveCatalog(route)?.group ?? 'beranda';
-  document.body.classList.toggle('browse-home', !lesson && !route.startsWith('modul/') && section === 'beranda');
+  const section = lesson ? (lesson.audio ? 'bahasa' : 'sma') : resolveCatalog(route)?.group ?? (route === 'daftarku' ? route : 'beranda');
+  document.body.classList.toggle('browse-home', !lesson && (!route || route === 'beranda'));
+  document.body.classList.toggle('lesson-view', Boolean(lesson));
   for (const link of document.querySelectorAll('[data-nav]')) {
     if (link.dataset.nav === section) link.setAttribute('aria-current', lesson ? 'location' : 'page');
     else link.removeAttribute('aria-current');
@@ -351,9 +358,12 @@ function render(event) {
     renderLesson(lesson);
   }
   else if (route.startsWith('modul/')) main.innerHTML = '<section class="section"><h1>Modul belum ditemukan</h1><p><a href="#beranda">Kembali ke beranda</a></p></section>';
+  else if (route === 'daftarku' && typeof renderSaved === 'function') renderSaved();
+  else if (route === 'tentang') main.innerHTML = '<section class="section"><h1>Tentang Dikit Dulu</h1><p>Materi bahasa dan SMA dengan contoh, latihan, dan kuis. Progres serta Daftarku disimpan di browser ini.</p></section>';
   else renderHome(route);
   selectedCover = '';
   document.title = lesson ? lesson.title + ' · Dikit Dulu' : 'Dikit Dulu';
+  if (typeof enhanceDesign === 'function') enhanceDesign(route,lesson);
   const heading = main.querySelector('h1,h2');
   if (heading && event) {
     heading.tabIndex = -1;
