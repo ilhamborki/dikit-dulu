@@ -5,12 +5,10 @@ const pendingTopics = {
     Lanjutan: 'Membaca artikel dan mengenali sudut pandang|Menyimak wawancara|Menulis tanggapan argumentatif|Presentasi dan tanya jawab'
   },
   Inggris: {
-    Pemula: 'Meminta dan memberi arah|Belanja dan memesan makanan',
     Menengah: 'Pengalaman dengan present perfect|Menjelaskan rencana|Gagasan utama bacaan dan audio|Menulis surel|Menyampaikan dan mendukung pendapat',
     Lanjutan: 'Merangkum beberapa sumber|Menulis esai argumentatif|Menyesuaikan ragam bahasa|Presentasi dan diskusi'
   },
   Prancis: {
-    Pemula: 'Rutinitas|Memesan makanan|Menanyakan arah',
     Menengah: 'Menyampaikan rencana|Memberi saran|Menyimak percakapan|Menulis surel|Menjelaskan alasan dan akibat',
     Lanjutan: 'Mengenali makna tersirat|Ragam formal dan informal|Merangkum beberapa sumber|Menulis argumen|Presentasi dan debat'
   },

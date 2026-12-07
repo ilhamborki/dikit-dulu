@@ -430,10 +430,60 @@ addTopic('Mandarin','Pemula','mandarin-arah','Menanyakan arah',
   [['Apa arti 车站在哪儿？',['Di mana stasiun?','Kapan kereta berangkat?'],0,'在哪儿 menanyakan lokasi.'],['Apa langkah pertama pada 一直走，然后左转？',['Jalan terus','Belok kiri'],0,'然后 menandai langkah yang dilakukan sesudahnya.']],
   'zh-CN',[['Tanya lokasi stasiun','请问，车站在哪儿？'],['Jalan terus lalu belok kiri','一直走，然后左转。']]);
 
+addTopic('Inggris','Pemula','inggris-arah','Meminta dan memberi arah',
+  'Meminta petunjuk dengan sopan dan mengikuti rute dua langkah.',
+  'Mulai dengan “Excuse me, how do I get to …?” untuk menanyakan rute. “Go straight” berarti jalan lurus. “Turn left at the traffic lights” berarti belok kiri di lampu lalu lintas.',
+  'A: Excuse me, how do I get to the library? B: Go straight, then turn right at the traffic lights. It’s next to the bank.',
+  ['Sebut tujuan setelah “get to”, misalnya “the library”.','Ikuti instruksi sesuai urutan: jalan lurus, lalu belok kanan di lampu lalu lintas.','Cari perpustakaan di sebelah bank. “Next to” berarti “di sebelah”.'],
+  '“Turn right” menunjukkan tindakan untuk belok. “On your right” menunjukkan letak sesuatu di sisi kanan Anda.',
+  ['Bagaimana meminta rute ke stasiun?',['How do I get to the station?','What time does the station open?'],['Tepat. Kalimat itu menanyakan cara menuju stasiun.','Kalimat itu menanyakan jam buka.'],0],
+  [['Apa arti “Go straight”?',['Jalan lurus','Belok kiri','Berbalik arah'],0,'Straight menyatakan arah lurus.'],['Apa arti “The café is next to the bank”?',['Kafe ada di seberang bank','Kafe ada di sebelah bank'],1,'Next to berarti bersebelahan.']],
+  'en-US',[['Tanya arah ke perpustakaan','Excuse me, how do I get to the library?'],['Ikuti arah','Go straight, then turn right at the traffic lights.'],['Patokan lokasi','It’s next to the bank.']]);
+
+addTopic('Inggris','Pemula','inggris-belanja','Belanja dan memesan makanan',
+  'Menanyakan harga dan memesan makanan atau minuman dengan sopan.',
+  'Gunakan “How much is this?” untuk satu barang dan “How much are these?” untuk beberapa barang. Gunakan “I’d like …, please” untuk memesan.',
+  'A: How much is the sandwich? B: It’s five dollars. A: I’d like a sandwich and a glass of water, please.',
+  ['Tanyakan harga satu barang dengan “How much is the sandwich?”','Dengarkan harga. “Five dollars” berarti lima dolar.','Sebut pesanan setelah “I’d like” dan akhiri dengan “please”.'],
+  'Gunakan is untuk satu barang dan are untuk beberapa barang. “How many?” menanyakan jumlah barang, sedangkan “How much is it?” menanyakan harga.',
+  ['Apa yang Anda ucapkan untuk memesan segelas air?',['How many glasses are there?','I’d like a glass of water, please.'],['Kalimat itu menanyakan jumlah gelas.','Tepat. Anda menyebut minuman dan jumlahnya dengan sopan.'],1],
+  [['Cara menanyakan harga dua barang yang dipegang?',['How much is these?','How much are these?'],1,'These merujuk pada beberapa barang, jadi gunakan are.'],['Apa arti “It’s five dollars”?',['Harganya lima dolar','Ada lima barang'],0,'Dollars adalah satuan harga.']],
+  'en-US',[['Tanya harga','How much is the sandwich?'],['Harga','It’s five dollars.'],['Memesan','I’d like a sandwich and a glass of water, please.']]);
+
+addTopic('Prancis','Pemula','prancis-rutinitas','Rutinitas sehari-hari',
+  'Menceritakan tiga kegiatan rutin dan kapan kegiatan itu dilakukan.',
+  'Untuk rutinitas, gunakan bentuk kini. “Je me lève” berarti saya bangun, “je prends le petit-déjeuner” berarti saya sarapan, dan “je pars” berarti saya berangkat.',
+  'Le matin, je me lève à sept heures. Ensuite, je prends le petit-déjeuner. Je pars à huit heures.',
+  ['Mulai dengan le matin untuk menjelaskan waktunya.','Tambahkan jam dengan à, misalnya à sept heures.','Gunakan ensuite untuk menghubungkan kegiatan berikutnya.'],
+  'Pada je me lève, pertahankan me. Bentuk ini berasal dari kata kerja se lever.',
+  ['Bagaimana mengatakan “Saya bangun pukul tujuh”?',['Je me lève à sept heures.','Je pars à sept heures.'],['Tepat. Me lève berarti bangun.','Je pars berarti saya berangkat.'],0],
+  [['Apa arti ensuite?',['Kemudian','Kemarin'],0,'Ensuite mengurutkan kegiatan.'],['Mana yang berarti “Saya sarapan”?',['Je prends le petit-déjeuner.','Je pars à huit heures.'],0,'Petit-déjeuner berarti sarapan.']],
+  'fr-FR',[['Bangun','Le matin, je me lève à sept heures.'],['Sarapan','Ensuite, je prends le petit-déjeuner.'],['Berangkat','Je pars à huit heures.']]);
+
+addTopic('Prancis','Pemula','prancis-makanan','Memesan makanan',
+  'Memesan makanan dan minuman dengan bentuk yang sopan.',
+  '“Je voudrais …, s’il vous plaît” berarti “Saya ingin …, tolong”. Tambahkan un, une, atau jumlah sebelum benda, misalnya un sandwich dan une soupe.',
+  'Bonjour, je voudrais une soupe et un verre d’eau, s’il vous plaît. Halo, saya ingin satu porsi sup dan segelas air.',
+  ['Sapa petugas dengan bonjour.','Mulai pesanan dengan je voudrais, lalu sebut makanan.','Gunakan et untuk menambah minuman dan akhiri dengan s’il vous plaît.'],
+  'Saat memesan segelas air, ucapkan un verre d’eau. Bunyi awal eau membuat de disingkat menjadi d’.',
+  ['Bagaimana memesan satu porsi sup?',['Je voudrais une soupe, s’il vous plaît.','Je cherche la gare, s’il vous plaît.'],['Tepat. Je voudrais membuka pesanan dengan sopan.','Kalimat itu mengatakan bahwa Anda sedang mencari stasiun.'],0],
+  [['Apa arti un verre d’eau?',['Segelas air','Semangkuk sup'],0,'Verre berarti gelas.'],['Kata apa yang berarti “dan” pada contoh?',['Et','À'],0,'Et menghubungkan makanan dan minuman.']],
+  'fr-FR',[['Pesanan lengkap','Bonjour, je voudrais une soupe et un verre d’eau, s’il vous plaît.'],['Satu sandwich','Je voudrais un sandwich, s’il vous plaît.']]);
+
+addTopic('Prancis','Pemula','prancis-arah','Menanyakan arah',
+  'Menanyakan lokasi dan memahami instruksi lurus, kiri, dan kanan.',
+  '“Excusez-moi, où est … ?” menanyakan lokasi dengan sopan. “Allez tout droit” berarti jalan lurus, “tournez à gauche” berarti belok kiri, dan “tournez à droite” berarti belok kanan.',
+  'Excusez-moi, où est la gare ? Allez tout droit, puis tournez à gauche. Permisi, di mana stasiun? Jalan lurus, lalu belok kiri.',
+  ['Gunakan excusez-moi untuk menarik perhatian dengan sopan.','Sebut tujuan setelah où est, misalnya la gare.','Ikuti instruksi sesuai urutan. Puis menandai langkah berikutnya.'],
+  'Tout droit berarti lurus. À droite berarti ke kanan. Perhatikan seluruh frasa karena bunyinya mirip.',
+  ['Anda mendengar “tournez à droite”. Apa yang dilakukan?',['Jalan lurus','Belok kanan'],['Jalan lurus adalah allez tout droit.','Tepat. À droite berarti ke kanan.'],1],
+  [['Apa arti “Où est la gare ?”',['Di mana stasiun?','Kapan kereta berangkat?'],0,'Où menanyakan tempat.'],['Apa langkah pertama pada “Allez tout droit, puis tournez à gauche”?',['Jalan lurus','Belok kiri'],0,'Puis menunjukkan langkah setelah berjalan lurus.']],
+  'fr-FR',[['Tanya lokasi','Excusez-moi, où est la gare ?'],['Petunjuk arah','Allez tout droit, puis tournez à gauche.'],['Belok kanan','Tournez à droite.']]);
+
 const prerequisiteSequences = [
   ['mandarin','mandarin-sapaan','mandarin-jam','mandarin-tanggal','mandarin-hanzi','mandarin-keluarga','mandarin-makanan','mandarin-arah'],
-  ['inggris','inggris-keluarga','inggris-rutinitas','inggris-jadwal'],
-  ['prancis','prancis-angka','prancis-artikel','prancis-etre-avoir'],
+  ['inggris','inggris-keluarga','inggris-rutinitas','inggris-jadwal','inggris-arah','inggris-belanja'],
+  ['prancis','prancis-angka','prancis-artikel','prancis-etre-avoir','prancis-rutinitas','prancis-makanan','prancis-arah'],
   ['fisika-vektor-gerak','fisika-newton'],
   ['kimia-atom','kimia-ikatan','kimia-stoikiometri'],
   ['mtl-polinomial','mtl-matriks-transformasi','mtl-vektor','mtl-trigonometri'],

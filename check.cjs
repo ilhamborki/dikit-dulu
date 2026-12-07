@@ -2,6 +2,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('French beginner path has seven modules and no pending topics', () => {
+  const context = vm.createContext({});
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','learning.js']) {
+    vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
+  }
+  assert.equal(vm.runInContext("learningTrack(lessons, 'Prancis', 'Pemula').length", context), 7);
+  assert.equal(vm.runInContext("learningTrack(roadmapTopics, 'Prancis', 'Pemula').length", context), 0);
+  assert.equal(vm.runInContext("nextLesson(lessons, 'prancis-etre-avoir').id", context), 'prancis-rutinitas');
+});
+test('English beginner path is complete and ends with everyday situations', () => {
+  const context = vm.createContext({});
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','learning.js']) {
+    vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
+  }
+  assert.equal(vm.runInContext("learningTrack(lessons, 'Inggris', 'Pemula').length", context), 6);
+  assert.equal(vm.runInContext("learningTrack(roadmapTopics, 'Inggris', 'Pemula').length", context), 0);
+  assert.equal(vm.runInContext("nextLesson(lessons, 'inggris-jadwal').id", context), 'inggris-arah');
+  assert.equal(vm.runInContext("nextLesson(lessons, 'inggris-arah').id", context), 'inggris-belanja');
+});
 test('Mandarin beginner path covers eight modules and has no pending topics', () => {
   const context = vm.createContext({});
   for (const file of ['lessons.js','curriculum.js','roadmap.js','learning.js']) {
