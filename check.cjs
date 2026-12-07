@@ -2,6 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('shelf navigation detects both edges and tolerates fractional scrolling', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'learning.js'),'utf8'), context);
+  assert.equal(vm.runInContext('shelfEdges(0, 300, 650).previous',context), false);
+  assert.equal(vm.runInContext('shelfEdges(120, 300, 650).next',context), true);
+  assert.equal(vm.runInContext('shelfEdges(349.5, 300, 650).next',context), false);
+});
 test('all 95 remaining topics have exactly one complete learnable module', () => {
   const context = vm.createContext({});
   for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','complete-roadmap.js']) {

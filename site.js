@@ -23,11 +23,44 @@ function resumeCard() {
   const done = progress.status?.[last.id] === 'done';
   return `<section class="resume" aria-labelledby="resume-title"><div><h2 id="resume-title">${done ? 'Terakhir dipelajari' : 'Lanjut belajar'}</h2><p>${last.subject} · ${last.title}</p></div><a class="resume-action" href="#modul/${last.id}">${done ? 'Buka ulang modul' : 'Buka modul terakhir'}</a></section>`;
 }
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let selectedCover = '';
+
 function subjectShelves() {
   return Object.entries(catalogSubjects).map(([group, subjects]) => `<section class="subject-shelf" aria-labelledby="shelf-${group}">
     <div class="shelf-heading"><h2 id="shelf-${group}">${group === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</h2><a href="#${group}">Lihat semua<span class="visually-hidden"> ${group === 'bahasa' ? 'bahasa' : 'materi SMA'}</span></a></div>
-    <ul>${subjects.map(([id, label, mark]) => `<li><a href="#${group}/${id}" class="subject-cover" data-cover="${id}"><span class="cover-mark" aria-hidden="true">${mark}</span><strong>${label}</strong></a></li>`).join('')}</ul>
+    <div class="shelf-controls" hidden>${[-1,1].map(direction => `<button type="button" data-slide="${direction}" aria-controls="covers-${group}" aria-label="Geser koleksi ${group === 'bahasa' ? 'Bahasa' : 'SMA'} ke ${direction < 0 ? 'kiri' : 'kanan'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${direction < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`).join('')}</div>
+    <ul id="covers-${group}">${subjects.map(([id, label, mark]) => `<li><a href="#${group}/${id}" class="subject-cover" data-cover="${id}"><span class="cover-mark" aria-hidden="true">${mark}</span><strong>${label}</strong></a></li>`).join('')}</ul>
   </section>`).join('');
+}
+
+function wireShelves() {
+  for (const shelf of main.querySelectorAll('.subject-shelf')) {
+    const row = shelf.querySelector('ul');
+    const controls = shelf.querySelector('.shelf-controls');
+    const [previous,next] = controls.querySelectorAll('button');
+    function update() {
+      const edges = shelfEdges(row.scrollLeft,row.clientWidth,row.scrollWidth);
+      controls.hidden = !edges.previous && !edges.next;
+      previous.setAttribute('aria-disabled',String(!edges.previous));
+      next.setAttribute('aria-disabled',String(!edges.next));
+    }
+    row.addEventListener('scroll',update,{passive:true});
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(update);
+      observer.observe(row);
+      window.addEventListener('hashchange',() => observer.disconnect(),{once:true});
+    }
+    for (const button of [previous,next]) button.addEventListener('click',() => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      row.scrollBy({left:Number(button.dataset.slide) * row.clientWidth * .8,behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+    });
+    row.addEventListener('click',event => {
+      const cover = event.target.closest('[data-cover]');
+      if (cover && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) selectedCover = cover.hash.slice(1);
+    });
+    update();
+  }
 }
 function timeline(subject, level, steps) {
   if (!steps.length) return '';
@@ -47,8 +80,10 @@ function renderHome(route) {
   const target = resolveCatalog(route);
   if (!target) {
     main.innerHTML = '<section class="hero collection-hero"><h1>Satu topik tiap kali.</h1><p>Pilih pelajaran dan mulai dari modul pertama, atau lanjutkan yang terakhir dibuka.</p></section>' + resumeCard() + subjectShelves();
+    wireShelves();
     return;
   }
+  const fromCover = selectedCover === route;
   route = target.group;
   const directSubject = target.subject;
   const language = route === 'bahasa';
@@ -99,6 +134,9 @@ function renderHome(route) {
     search.focus();
   });
   update();
+  if (directSubject && fromCover) {
+    main.querySelector('.path-heading').classList.add('path-arrival');
+  }
 }
 
 function renderLesson(lesson) {
@@ -246,6 +284,7 @@ function render() {
   }
   else if (route.startsWith('modul/')) main.innerHTML = '<section class="section"><h1>Modul belum ditemukan</h1><p><a href="#beranda">Kembali ke beranda</a></p></section>';
   else renderHome(route);
+  selectedCover = '';
   document.title = lesson ? lesson.title + ' · Dikit Dulu' : 'Dikit Dulu';
   const heading = main.querySelector('h1,h2');
   if (heading) {

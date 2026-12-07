@@ -1,5 +1,9 @@
 'use strict';
 
+function shelfEdges(left, width, total) {
+  return {previous:left > 1, next:left + width < total - 1};
+}
+
 const catalogSubjects = {
   bahasa: [['mandarin','Mandarin','你好'],['inggris','Inggris','Hello'],['prancis','Prancis','Bonjour']],
   sma: [['informatika','Informatika','{ }'],['ekonomi','Ekonomi','Rp'],['matematika','Matematika Wajib','x²'],['matematika-lanjut','Matematika Tingkat Lanjut','∫'],['biologi','Biologi','DNA'],['fisika','Fisika','F = ma'],['kimia','Kimia','H₂O']]
