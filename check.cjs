@@ -2,6 +2,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('all 95 remaining topics have exactly one complete learnable module', () => {
+  const context = vm.createContext({});
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','complete-roadmap.js']) {
+    vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
+  }
+  assert.equal(vm.runInContext('lessons.length', context), 164);
+  assert.equal(vm.runInContext('roadmapTopics.length', context), 0);
+  assert.equal(vm.runInContext("lessons.filter(item => item.subject === 'Fisika' && item.level === 'Kelas 10').sort((a,b) => a.order-b.order)[0].id", context), 'fisika');
+  const added = vm.runInContext('lessons.slice(69)', context);
+  for (const lesson of added) {
+    assert.ok(lesson.id && lesson.material[0] && lesson.example && lesson.pitfall);
+    assert.equal(lesson.steps.length,3);
+    assert.equal(lesson.quiz.length,2);
+    assert.ok(lesson.practice[2].every(Boolean));
+    for (const [question, choices, answer, explanation] of lesson.quiz) {
+      assert.ok(question && explanation && choices[answer] && choices[0] !== choices[1]);
+    }
+  }
+});
 test('French beginner path has seven modules and no pending topics', () => {
   const context = vm.createContext({});
   for (const file of ['lessons.js','curriculum.js','roadmap.js','learning.js']) {
