@@ -31,10 +31,23 @@ function measureTape(start, end) {
   return {start: left, end, length: end - left};
 }
 
-function recordProgress(progress, id, finished = false) {
+function gradeQuiz(quiz, answers) {
+  const wrong = quiz.flatMap((item,index) => answers[index] === String(item[2]) ? [] : [index]);
+  return {answers,wrong,score:quiz.length - wrong.length};
+}
+
+function recordProgress(progress, id, finished = false, attempt) {
   const status = {...progress.status};
   status[id] = finished || status[id] === 'done' ? 'done' : 'started';
-  return {last: id, status};
+  const attempts = {...progress.attempts};
+  if (attempt) attempts[id] = attempt;
+  return {last:id,status,attempts};
+}
+
+function trackProgress(track, progress) {
+  const available = track.filter(lesson => !lesson.pending);
+  const completed = available.filter(lesson => progress.status?.[lesson.id] === 'done').length;
+  return {completed,total:available.length,next:available.find(lesson => progress.status?.[lesson.id] !== 'done')};
 }
 
 function learningTrack(catalog, subject, level) {

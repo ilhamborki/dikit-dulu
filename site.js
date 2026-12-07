@@ -8,11 +8,12 @@ const toneLines = ['M4 8H36', 'M4 25Q22 24 36 6', 'M4 11Q20 38 36 13', 'M4 6L36 
 const progressKey = 'dikit-dulu-progress-v1';
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem(progressKey)) || {}; } catch {}
-function saveProgress(id, finished) {
-  progress = recordProgress(progress, id, finished);
+function saveProgress(id, finished, attempt) {
+  progress = recordProgress(progress, id, finished, attempt);
   try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch {}
 }
 function progressLabel(id) {
+  if (progress.attempts?.[id]?.wrong?.length) return 'Ada soal untuk diulang';
   if (progress.status?.[id] === 'done') return 'Kuis selesai';
   if (progress.status?.[id] === 'started') return 'Sedang dipelajari';
   return 'Belum mulai';
@@ -44,6 +45,27 @@ function featuredLesson() {
   </section>`;
 }
 
+function homeSearch() {
+  return '<section class="home-search" aria-labelledby="home-search-title"><h2 id="home-search-title">Cari modul</h2><form role="search"><label for="home-query">Judul, topik, atau mata pelajaran</label><input type="search" id="home-query" placeholder="Contoh: Hukum Newton"></form><p role="status" class="meta"></p><ul></ul></section>';
+}
+
+function wireHomeSearch() {
+  const area = main.querySelector('.home-search');
+  const query = area.querySelector('input');
+  const status = area.querySelector('[role="status"]');
+  const results = area.querySelector('ul');
+  const subjects = [...new Set(lessons.map(lesson => lesson.subject))];
+  area.querySelector('form').addEventListener('submit',event => event.preventDefault());
+  query.addEventListener('input',() => {
+    const term = query.value.trim();
+    const matches = term ? filterModules(lessons, subjects, [], term) : [];
+    status.textContent = !term ? '' : !matches.length ? 'Belum ada hasil. Coba judul, topik, atau mata pelajaran lain.'
+      : matches.length > 12 ? `${matches.length} hasil. Menampilkan 12 pertama. Persempit kata kunci untuk melihat hasil lain.`
+      : `${matches.length} modul ditemukan.`;
+    results.innerHTML = matches.slice(0,12).map(lesson => `<li><a href="#modul/${lesson.id}">${lesson.title}</a><span>${lesson.subject} · ${lesson.level}</span></li>`).join('');
+  });
+}
+
 function wireShelves() {
   for (const shelf of main.querySelectorAll('.subject-shelf')) {
     const row = shelf.querySelector('ul');
@@ -72,14 +94,15 @@ function wireShelves() {
     update();
   }
 }
-function timeline(subject, level, steps) {
+function timeline(subject, level, steps, track) {
   if (!steps.length) return '';
-  return `<section class="timeline"><h2>${subject} <span>${level}</span></h2><ol>${steps.map(({lesson,position}) => {
+  const summary = trackProgress(track,progress);
+  return `<section class="timeline"><h2>${subject} <span>${level}</span></h2><p class="meta timeline-progress">${summary.completed} dari ${summary.total} kuis selesai.</p><ol>${steps.map(({lesson,position}) => {
     const status = lesson.pending ? 'Dalam persiapan' : progressLabel(lesson.id);
     const start = position === 1 && !lesson.pending;
     return `<li value="${position}" data-state="${lesson.pending ? 'pending' : progress.status?.[lesson.id] ?? 'new'}">
       <span class="step-number" aria-hidden="true">${position}</span>
-      <div class="step-content"><p class="meta">${start ? '<strong>Mulai di sini</strong> · ' : ''}${status}</p>
+      <div class="step-content"><p class="meta">${start && !summary.completed ? '<strong>Mulai di sini</strong> · ' : summary.next === lesson ? '<strong>Berikutnya</strong> · ' : ''}${status}</p>
       <h3>${lesson.pending ? lesson.title : `<a href="#modul/${lesson.id}">${lesson.title}</a>`}</h3>
       ${lesson.pending ? '' : `<p>${lesson.goal}</p>`}</div></li>`;
   }).join('')}</ol></section>`;
@@ -89,7 +112,8 @@ const catalogFilters = {};
 function renderHome(route) {
   const target = resolveCatalog(route);
   if (!target) {
-    main.innerHTML = featuredLesson() + resumeCard() + subjectShelves();
+    main.innerHTML = featuredLesson() + resumeCard() + homeSearch() + subjectShelves();
+    wireHomeSearch();
     wireShelves();
     return;
   }
@@ -133,7 +157,7 @@ function renderHome(route) {
       : state.query.trim() ? 'Tidak ada hasil. Coba kata kunci lain atau longgarkan filter.'
       : 'Belum ada modul terbit untuk pilihan ini. Coba kelas, tingkat, atau mata pelajaran lain.';
     results.innerHTML = state.subjects.flatMap(subject => ready[route].map(level =>
-      timeline(subject, level, timelineSteps(collection, matches, subject, level)))).join('');
+      timeline(subject, level, timelineSteps(collection, matches, subject, level), learningTrack(collection,subject,level)))).join('');
   }
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', update);
@@ -154,9 +178,12 @@ function renderLesson(lesson) {
   const toneRecording = lesson.id === 'mandarin' ? '<div class="tone-recording"><p><strong>Dengarkan empat nada berurutan</strong><br><span lang="zh-Latn">mā · má · mǎ · mà</span></p><audio controls preload="none" aria-label="Rekaman empat nada Mandarin"><source src="mandarin-empat-nada.ogg" type="audio/ogg"></audio><p class="meta">Rekaman: <a href="https://commons.wikimedia.org/wiki/File:Zh-pinyin_tones_with_ma.ogg">Peter Isotalo, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · berkas disajikan tanpa perubahan.</p></div>' : '';
   const track = lesson.audio ? 'bahasa' : 'sma';
   const suggested = nextLesson(lessons, lesson.id);
+  const sequence = learningTrack(lessons,lesson.subject,lesson.level);
+  const previous = sequence[sequence.indexOf(lesson)-1];
   const ruler = lesson.id === 'fisika' ? `<section class="ruler"><h2>Geser posisi pita</h2><p>Ubah posisi ujung kiri atau kanan dan amati panjangnya.</p><svg viewBox="0 0 420 84" aria-hidden="true"><rect x="20" y="39" width="380" height="38" rx="5" fill="#e7f3ec"/><g fill="#17392f" stroke="none" text-anchor="middle" font-size="12">${Array.from({length: 9}, (_, i) => `<path d="M${20 + i*47.5} 39v13" stroke="#17392f"/><text x="${20 + i*47.5}" y="69">${i}</text>`).join('')}</g><rect data-tape y="13" height="14" rx="3" fill="#21563e"/></svg><div class="ruler-controls"><label>Ujung kiri <span data-left></span><input aria-label="Ujung kiri" type="range" data-start min="0" max="54" value="20"></label><label>Ujung kanan <span data-right></span><input aria-label="Ujung kanan" type="range" data-end min="20" max="80" value="54"></label></div><output data-length></output></section>` : '';
   main.innerHTML = `<article class="lesson"><nav class="trail" aria-label="Lokasi modul"><a href="#${lesson.audio ? 'bahasa' : 'sma'}">${lesson.audio ? 'Bahasa' : 'Materi SMA'}</a><span aria-hidden="true">/</span><span>${lesson.level}</span><span aria-hidden="true">/</span><span class="subject-tag ${lesson.audio ? 'language' : 'school'}">${lesson.subject}</span></nav><h1>${lesson.title}</h1>
     <p class="lesson-goal">${lesson.goal}</p>
+    ${previous ? `<p class="meta">Kalau perlu bekal: <a href="#modul/${previous.id}">${previous.title}</a></p>` : ''}
     <div class="lesson-jumps" role="group" aria-label="Bagian modul"><button type="button" data-jump="example-heading">Lihat contoh</button>${practice ? '<button type="button" data-jump="practice-heading">Coba latihan</button>' : ''}<button type="button" data-jump="quiz-heading">Buka kuis</button></div>
     <section><h2>Materi singkat</h2>${lesson.material.map(text => `<p>${text}</p>`).join('')}</section>
     <section><h2 id="example-heading" tabindex="-1">Contoh langkah demi langkah</h2><p class="example">${lesson.example}</p>${lesson.id === 'fisika' ? '<img class="diagram" src="penggaris.svg" alt="Pita mulai dari 2,0 cm dan berakhir di 5,4 cm pada penggaris.">' : ''}
@@ -167,7 +194,7 @@ function renderLesson(lesson) {
     ${lesson.id === 'kimia' ? '<section><h2>Simulasi penyaringan</h2><div class="animation"><output class="demo-state" aria-live="polite">Pasir + air</output><p class="demo-text">Siapkan campuran yang akan dipisahkan.</p><button type="button" id="demo">Langkah berikutnya</button></div></section>' : ''}
     ${practice ? `<section id="practice"><h2 id="practice-heading" tabindex="-1">Coba dulu</h2>${lesson.id === 'fisika' ? '<img class="diagram" src="latihan-penggaris.svg" alt="Pita menutupi skala penggaris dari 3,0 sampai 7,5 sentimeter.">' : ''}<fieldset class="question"><legend>${practice[0]}</legend><div class="audio">${practice[1].map((choice, i) => `<button type="button" data-practice="${i}" aria-pressed="false">${choice}</button>`).join('')}</div><p class="feedback" role="status"></p><button type="button" data-continue hidden>Lanjut ke kuis</button></fieldset></section>` : ''}
     <section><h2 id="quiz-heading" tabindex="-1">Kuis</h2><form>${lesson.quiz.map(([question, choices], i) => `<fieldset class="question"><legend>${i+1}. ${question}</legend>${choices.map((choice,j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${choice}</label>`).join('')}<p class="feedback"></p></fieldset>`).join('')}<button class="primary">Periksa jawaban</button><p role="status" id="score"></p></form></section>
-    <section class="after-quiz" aria-labelledby="after-title" hidden><h2 id="after-title">Mau lanjut ke mana?</h2><div class="after-actions"><button type="button" data-retry>Ulangi kuis</button>${suggested ? `<a href="#modul/${suggested.id}">Lanjut: ${suggested.title}</a>` : ''}<a href="#${track}">Kembali ke daftar modul</a></div></section>
+    <section class="after-quiz" aria-labelledby="after-title" hidden><h2 id="after-title">Mau lanjut ke mana?</h2><div class="after-actions"><button type="button" data-retry-wrong hidden>Ulangi soal yang keliru</button><button type="button" data-retry>Ulangi kuis</button>${suggested ? `<a href="#modul/${suggested.id}">Lanjut: ${suggested.title}</a>` : ''}<a href="#${track}">Kembali ke daftar modul</a></div></section>
   </article>`;
   for (const jump of main.querySelectorAll('[data-jump]')) {
     jump.addEventListener('click', () => document.getElementById(jump.dataset.jump).focus());
@@ -210,33 +237,63 @@ function renderLesson(lesson) {
   }
   const form = main.querySelector('form');
   const afterQuiz = main.querySelector('.after-quiz');
-  afterQuiz.querySelector('[data-retry]').addEventListener('click', () => {
-    form.reset();
-    form.querySelector('#score').textContent = '';
-    for (const feedback of form.querySelectorAll('.feedback')) feedback.textContent = '';
+  const questions = [...form.querySelectorAll('fieldset')];
+  const retryWrong = afterQuiz.querySelector('[data-retry-wrong]');
+  const scoreLine = form.querySelector('#score');
+  let currentAttempt = null;
+  function showAttempt(attempt, restored = false) {
+    currentAttempt = attempt;
+    for (const [index, field] of questions.entries()) {
+      field.hidden = false;
+      const message = field.querySelector('.feedback');
+      const wrong = attempt.wrong.includes(index);
+      message.textContent = (wrong ? 'Belum tepat. ' : 'Benar. ') + lesson.quiz[index][3];
+      if (wrong) {
+        const example = document.createElement('button');
+        example.type = 'button';
+        example.textContent = 'Lihat contoh';
+        example.addEventListener('click', () => main.querySelector('#example-heading').focus());
+        message.append(' ', example);
+      }
+    }
+    scoreLine.textContent = `${restored ? 'Skor terakhir' : 'Skor'}: ${attempt.score} dari ${lesson.quiz.length} benar.`;
+    retryWrong.hidden = !attempt.wrong.length;
+    afterQuiz.hidden = false;
+  }
+  function resetQuiz(onlyWrong) {
+    for (const [index, field] of questions.entries()) {
+      const redo = !onlyWrong || currentAttempt.wrong.includes(index);
+      field.hidden = !redo;
+      if (redo) for (const input of field.querySelectorAll('input')) input.checked = false;
+      field.querySelector('.feedback').textContent = '';
+    }
+    scoreLine.textContent = onlyWrong ? 'Jawab kembali soal yang keliru. Jawaban benar tetap tersimpan.' : '';
     main.querySelector('#quiz-heading').focus();
     afterQuiz.hidden = true;
-  });
+  }
+  retryWrong.addEventListener('click', () => resetQuiz(true));
+  afterQuiz.querySelector('[data-retry]').addEventListener('click', () => resetQuiz(false));
   form.addEventListener('change', () => {
-    if (!form.querySelector('#score').textContent) return;
-    form.querySelector('#score').textContent = '';
+    if (afterQuiz.hidden) return;
+    scoreLine.textContent = '';
     for (const feedback of form.querySelectorAll('.feedback')) feedback.textContent = '';
     afterQuiz.hidden = true;
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const answers = new FormData(form);
-    let score = 0;
-    form.querySelectorAll('.feedback').forEach((feedback,i) => {
-      const [, , correct, explanation] = lesson.quiz[i];
-      const right = answers.get('q' + i) === String(correct);
-      if (right) score++;
-      feedback.textContent = (right ? 'Benar. ' : 'Belum tepat. ') + explanation;
-    });
-    main.querySelector('#score').textContent = `Skor: ${score} dari ${lesson.quiz.length} benar.`;
-    saveProgress(lesson.id, true);
-    afterQuiz.hidden = false;
+    const attempt = gradeQuiz(lesson.quiz,questions.map((_,i) => answers.get('q'+i)));
+    saveProgress(lesson.id,true,attempt);
+    showAttempt(attempt);
   });
+  const saved = progress.attempts?.[lesson.id]?.answers;
+  if (Array.isArray(saved) && saved.length === questions.length &&
+      saved.every((value,index) => [...questions[index].querySelectorAll('input')].some(input => input.value === value))) {
+    questions.forEach((field,index) => {
+      for (const input of field.querySelectorAll('input')) input.checked = input.value === saved[index];
+    });
+    showAttempt(gradeQuiz(lesson.quiz,saved),true);
+  }
   if (lesson.audio) {
     const status = main.querySelector('#audio-feedback');
     for (const button of main.querySelectorAll('[data-audio]')) button.addEventListener('click', () => {

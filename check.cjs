@@ -2,6 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+test('quiz attempts survive reopening and expose only mistaken answers for review', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'learning.js'),'utf8'), context);
+  vm.runInContext("const quiz=[['a',[],0,''],['b',[],1,'']]; const attempt=gradeQuiz(quiz,['0','0']); const progressSaved=recordProgress(recordProgress({},'fisika',true,attempt),'fisika')", context);
+  assert.equal(vm.runInContext("progressSaved.attempts.fisika.score", context),1);
+  assert.equal(vm.runInContext("progressSaved.attempts.fisika.wrong.join()", context),'1');
+  assert.equal(vm.runInContext("trackProgress([{id:'fisika'},{id:'gerak'}],progressSaved).next.id", context),'gerak');
+  assert.equal(vm.runInContext("trackProgress([{id:'fisika'},{id:'gerak'}],progressSaved).completed", context),1);
+});
 test('shelf navigation detects both edges and tolerates fractional scrolling', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'learning.js'),'utf8'), context);

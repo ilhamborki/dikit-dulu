@@ -121,6 +121,17 @@ main .collection-hero{border-bottom:1px solid var(--line);padding-bottom:1.45rem
 .browse-home .subject-cover{min-height:10rem;background-image:linear-gradient(150deg,#ffffff15,transparent 75%);border:1px solid #6b8a7960}
 .browse-home .subject-cover strong{font-size:1.08rem}
 .browse-home .shelf-controls button{background:#243b31;color:#f4f8f3;border-color:#6b8a79}
+.home-search{margin-block:1.4rem;max-width:50rem}
+.home-search h2{font-size:1.45rem;margin:0 0 .2rem}
+.home-search label{display:block;color:var(--muted)}
+.home-search input{width:100%;min-height:48px;margin-top:.35rem;padding:.55rem .75rem;font:inherit;background:#1b3027;border:1px solid #829e8f;border-radius:.55rem;color:#f4f8f3}
+.home-search ul{padding:0;margin:0;list-style:none}
+.home-search li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .85rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.home-search li a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.home-search li span{color:var(--muted)}
+.catalog .timeline h2{margin-bottom:.25rem}
+.timeline-progress{margin:0 0 .85rem}
+.question .feedback button{display:inline-block;margin:.25rem 0}
 @media(max-width:38rem){
   .feature-stage{grid-template-columns:1fr;min-height:0}
   .feature-art{grid-row:1;padding:.7rem 1rem}
