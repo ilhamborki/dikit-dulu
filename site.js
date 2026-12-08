@@ -27,12 +27,22 @@ function resumeCard() {
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let selectedCover = '';
 
+// Genre = mata pelajaran, season = kelas/level, episode = modul.
+function subjectEpisodes(group, subject) {
+  return ready[group].flatMap(level => learningTrack(lessons, subject, level)
+    .map((lesson, index) => ({lesson, level, number:index + 1})));
+}
 function subjectShelves() {
-  return Object.entries(catalogSubjects).map(([group, subjects]) => `<section class="subject-shelf" aria-labelledby="shelf-${group}">
-    <div class="shelf-heading"><h2 id="shelf-${group}">${group === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</h2><a href="#${group}">Lihat semua<span class="visually-hidden"> ${group === 'bahasa' ? 'bahasa' : 'materi SMA'}</span></a></div>
-    <div class="shelf-controls" hidden>${[-1,1].map(direction => `<button type="button" data-slide="${direction}" aria-controls="covers-${group}" aria-label="Geser koleksi ${group === 'bahasa' ? 'Bahasa' : 'SMA'} ke ${direction < 0 ? 'kiri' : 'kanan'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${direction < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`).join('')}</div>
-    <ul id="covers-${group}">${subjects.map(([id, label, mark]) => `<li><a href="#${group}/${id}" class="subject-cover" data-cover="${id}"><span class="cover-mark" aria-hidden="true">${mark}</span><strong>${label}</strong></a></li>`).join('')}</ul>
-  </section>`).join('');
+  return Object.entries(catalogSubjects).map(([group, subjects]) => `<p class="genre-group">${group === 'bahasa' ? 'Belajar Bahasa' : 'Materi SMA'}</p>` +
+    subjects.map(([id, label, mark]) => {
+      const episodes = subjectEpisodes(group, label);
+      if (!episodes.length) return '';
+      return `<section class="subject-shelf" aria-labelledby="shelf-${id}">
+    <div class="shelf-heading"><h2 id="shelf-${id}">${label}</h2><a href="#${group}/${id}">Lihat semua<span class="visually-hidden"> ${label}</span></a></div>
+    <div class="shelf-controls" hidden>${[-1,1].map(direction => `<button type="button" data-slide="${direction}" aria-controls="covers-${id}" aria-label="Geser baris ${label} ke ${direction < 0 ? 'kiri' : 'kanan'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${direction < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`).join('')}</div>
+    <ul id="covers-${id}">${episodes.map(({lesson, level, number}) => `<li><a href="#modul/${lesson.id}" class="subject-cover" data-cover="${id}" data-lesson="${lesson.id}"><span class="cover-mark" aria-hidden="true">${mark}</span><span class="episode-tag">${level} · Episode ${number}</span><strong>${lesson.title}</strong></a></li>`).join('')}</ul>
+  </section>`;
+    }).join('')).join('');
 }
 
 function featuredLesson() {

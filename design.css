@@ -297,6 +297,19 @@ input[type=search]#module-search{background:var(--surface-2);color:var(--text)}
   .cover-details{transform:translateY(-6px);transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
   .subject-shelf li:is(:hover,:focus-within) .cover-details{transform:none;transition-delay:400ms}
 }
+/* Genre = mata pelajaran, season = kelas, episode = modul */
+.genre-group{margin:6px 0 10px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.browse-home .subject-cover{align-content:end;gap:.2rem;overflow:hidden}
+.browse-home .subject-cover .cover-mark{inset:0 0 42% 0;font-size:44px}
+.episode-tag{z-index:1;justify-self:start;font-size:11px;font-weight:700;color:var(--poster-text);background:#0b0f0cb3;border-radius:4px;padding:.1rem .4rem}
+.subject-cover progress{position:absolute;left:0;right:0;bottom:0;width:100%;height:4px;border:0;background:#ffffff26;accent-color:var(--accent)}
+.season-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.25rem 0 .5rem}
+.season-bar h3{margin:0}
+.season-picker select{min-height:44px;background:var(--surface);color:var(--text);border:1px solid #626d63;border-radius:6px;padding:.45rem .75rem;font:inherit;font-weight:700}
+.season-single{margin:0;color:var(--muted);font-weight:700}
+.detail-episodes a[aria-current=true]{background:#1f2a22;box-shadow:inset 3px 0 0 var(--accent)}
+.detail-episodes small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:768px){.browse-home .subject-cover .cover-mark{inset:0 0 50% 0;font-size:32px}}
 @media(prefers-reduced-motion:reduce){
   .js-motion .motion-wait{opacity:1;transform:none}
   .nav-concealed>header{transform:none}

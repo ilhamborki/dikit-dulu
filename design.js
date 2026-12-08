@@ -37,6 +37,28 @@ function moduleSections(lesson) {
     ...(lesson.practice ? [['practice-heading','Coba dulu','Berlatih dengan umpan balik langsung.']] : []),
     ['quiz-heading','Kuis','Cek pemahaman dan lihat pembahasan.']];
 }
+function seasonsFor(lesson) {
+  return ready[lesson.audio ? 'bahasa' : 'sma'].filter(level => learningTrack(lessons,lesson.subject,level).length);
+}
+function episodeNumber(lesson) {
+  return learningTrack(lessons,lesson.subject,lesson.level).indexOf(lesson) + 1;
+}
+function seasonPicker(lesson) {
+  const seasons = seasonsFor(lesson);
+  if (seasons.length < 2) return `<p class="season-single">${lesson.level}</p>`;
+  return `<label class="season-picker"><span class="visually-hidden">Pilih season</span><select data-season>${seasons.map(level => `<option value="${level}"${level === lesson.level ? ' selected' : ''}>${level} (${learningTrack(lessons,lesson.subject,level).length} episode)</option>`).join('')}</select></label>`;
+}
+function episodeStatus(item) {
+  if (progress.status?.[item.id] === 'done') return `Selesai · ${percent(item)}%`;
+  if (progress.status?.[item.id] === 'started') return 'Sedang dipelajari';
+  return '';
+}
+function episodeItems(current,level) {
+  return learningTrack(lessons,current.subject,level).map((item,index) => {
+    const cover = coverFor(item);
+    return `<li style="--episode-index:${index}"><a href="#modul/${item.id}"${item.id === current.id ? ' aria-current="true"' : ''}><span class="episode-number" aria-hidden="true">${index+1}</span><span class="episode-thumb" aria-hidden="true" style="${coverStyle(cover.colors)}">${cover.glyph}</span><span><strong>${item.title}</strong><small>${item.goal}</small></span><span class="episode-status">${episodeStatus(item)}</span></a></li>`;
+  }).join('');
+}
 function renderSaved() {
   main.innerHTML = `<section class="section"><h1>Daftarku</h1><p class="meta">Modul yang Anda simpan di browser ini.</p>
     ${savedIds.length ? `<ul class="saved-grid">${savedIds.map(id => {
@@ -60,8 +82,8 @@ function openDetails(id, trigger) {
     <button type="button" class="round-action detail-close" aria-label="Tutup detail">${lineIcon('close')}</button>
     <h2 id="detail-title">${lesson.title}</h2><div class="detail-actions"><a class="feature-start" href="#modul/${id}">${lineIcon('play')}${progress.status?.[id] ? 'Lanjutkan' : 'Mulai'}</a>${saveButton(id)}
     ${lesson.audio && !audio ? `<button type="button" class="round-action" data-preview-audio aria-label="Dengarkan contoh">${lineIcon('audio')}</button>` : ''}</div></div>
-    <div class="detail-body"><div class="detail-info"><div><p class="detail-progress">Progres kuis ${percent(lesson)}%</p><p>${lesson.level} · ${moduleSections(lesson).length} bagian</p><p>${lesson.goal}</p></div><div><p><strong>Mata pelajaran:</strong> ${lesson.subject}</p><p><strong>Ada:</strong> Materi, latihan, dan kuis</p>${audio ? '<p><strong>Audio:</strong> Wikimedia Commons, CC BY 3.0</p>' : ''}</div></div>
-    <h3>Isi modul</h3><ol class="detail-episodes">${moduleSections(lesson).map(([target,label,description],index) => `<li><a data-section-link="${target}" href="#modul/${id}"><span class="episode-number" aria-hidden="true">${index+1}</span><span class="episode-thumb" aria-hidden="true" style="${coverStyle(cover.colors)}">${cover.glyph}</span><span><strong>${label}</strong><small>${description}</small></span><span class="episode-status">${target === 'quiz-heading' && progress.status?.[id] === 'done' ? 'Selesai' : 'Belum'}</span></a></li>`).join('')}</ol></div>`;
+    <div class="detail-body"><div class="detail-info"><div><p class="detail-progress">Progres kuis ${percent(lesson)}%</p><p>${lesson.level} · Episode ${episodeNumber(lesson)} dari ${learningTrack(lessons,lesson.subject,lesson.level).length}</p><p>${lesson.goal}</p></div><div><p><strong>Mata pelajaran:</strong> ${lesson.subject}</p><p><strong>Ada:</strong> Materi, latihan, dan kuis</p>${audio ? '<p><strong>Audio:</strong> Wikimedia Commons, CC BY 3.0</p>' : ''}</div></div>
+    <div class="season-bar"><h3 id="episodes-title">Episode</h3>${seasonPicker(lesson)}</div><ol class="detail-episodes" aria-labelledby="episodes-title">${episodeItems(lesson,lesson.level)}</ol></div>`;
   document.body.append(infoDialog);
   const dialog = infoDialog;
   const close = () => closeAnimatedDialog(dialog,() => { if (trigger.isConnected) trigger.focus(); });
@@ -82,6 +104,13 @@ function openDetails(id, trigger) {
       }
     },{once:true});
     close();
+  });
+  dialog.querySelector('[data-season]')?.addEventListener('change',event => {
+    const list = dialog.querySelector('.detail-episodes');
+    list.innerHTML = episodeItems(lesson,event.target.value);
+    if (motionAllowed()) [...list.children].forEach((item,index) => item.animate(
+      [{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+      {duration:300,delay:index*30,easing:motionEase,fill:'backwards'}));
   });
   dialog.querySelector('[data-preview-audio]')?.addEventListener('click',() => {
     if (window.speechSynthesis) {
@@ -123,25 +152,21 @@ function enhanceDesign(route,lesson) {
     actions.insertAdjacentHTML('beforebegin','<p class="hero-chips"><span>Audio asli</span><span>Latihan</span><span>Kuis</span></p>');
     const meta = hero.querySelector('.feature-meta');
     meta.insertAdjacentHTML('afterbegin','<strong>MODUL UNGGULAN</strong> ');
-    const path = learningTrack(lessons,'Mandarin','Pemula');
     const resume = main.querySelector('.resume');
     if (resume) {
       const last = lessons.find(item => item.id === progress.last);
       const cover = coverFor(last);
       resume.innerHTML = `<h2 id="resume-title">Lanjut belajar</h2><a class="resume-poster" href="#modul/${last.id}" style="${coverStyle(cover.colors)}"><span class="resume-art" aria-hidden="true">${cover.glyph}<span>${lineIcon('play')}</span></span><progress max="100" value="${percent(last)}" aria-label="Progres kuis"></progress><strong>${last.title}</strong><small>${last.subject} · ${last.level}</small></a>`;
     }
-    main.querySelector('#home-collections').insertAdjacentHTML('afterbegin',`<section class="mandarin-path"><div class="shelf-heading"><h2>Jalur Mandarin, urut dari awal</h2><a href="#bahasa/mandarin">Lihat semua</a></div><ol>${path.map((item,index) => {
-      const cover = coverFor(item);
-      return `<li><a href="#modul/${item.id}" style="${coverStyle(cover.colors)}"><span class="path-number">${index+1}</span><span class="path-poster"><span aria-hidden="true">${cover.glyph}</span><strong>${item.title}</strong></span></a></li>`;
-    }).join('')}</ol></section>`);
     if (resume) main.querySelector('#home-collections').prepend(resume);
     for (const card of main.querySelectorAll('.subject-cover')) {
       const id = card.dataset.cover;
       card.style.setProperty('--poster-bg',coverColors[id][0]);
       card.style.setProperty('--poster-text',coverColors[id][1]);
-      const first = lessons.find(item => item.subject === card.querySelector('strong').textContent);
-      if (!first) continue;
-      card.parentElement.insertAdjacentHTML('beforeend',`<div class="cover-details"><div><a class="round-action poster-play" href="#modul/${first.id}" aria-label="Buka ${first.title}">${lineIcon('play')}</a>${saveButton(first.id)}<button type="button" class="round-action" data-info="${first.id}" aria-label="Info ${first.title}">${lineIcon('info')}</button></div><strong>${first.title}</strong><small>${first.subject} · Materi · Latihan · Kuis</small></div>`);
+      const episode = lessons.find(item => item.id === card.dataset.lesson);
+      if (!episode) continue;
+      if (progress.status?.[episode.id]) card.insertAdjacentHTML('beforeend',`<progress max="100" value="${percent(episode)}" aria-label="Progres kuis ${episode.title}"></progress>`);
+      card.parentElement.insertAdjacentHTML('beforeend',`<div class="cover-details"><div><a class="round-action poster-play" href="#modul/${episode.id}" aria-label="Buka ${episode.title}">${lineIcon('play')}</a>${saveButton(episode.id)}<button type="button" class="round-action" data-info="${episode.id}" aria-label="Info ${episode.title}">${lineIcon('info')}</button></div><strong>${episode.title}</strong><small>${card.querySelector('.episode-tag').textContent} · ${progressLabel(episode.id)}</small></div>`);
     }
     animateHome(hero);
   }
