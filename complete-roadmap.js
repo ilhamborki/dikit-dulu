@@ -1,6 +1,12 @@
 'use strict';
 
 {
+  const keepId = new Map([
+    ['Matematika Wajib|Kelas 10|Matriks untuk penyajian data','matematika-wajib-kelas-11-matriks-untuk-penyajian-data'],
+    ['Kimia|Kelas 10|Pengayaan: kimia hijau','kimia-kelas-10-kimia-hijau'],
+    ['Kimia|Kelas 12|Pengayaan: larutan penyangga','kimia-kelas-12-larutan-penyangga'],
+    ['Kimia|Kelas 12|Pengayaan: kelarutan','kimia-kelas-12-kelarutan']
+  ]);
   const key = ({subject,level,title}) => JSON.stringify([subject,level,title]);
   const expected = new Map(roadmapTopics.map(topic => [key(topic),topic]));
   const slug = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -22,18 +28,31 @@
       questions.length !== 3 || questions.some(([q,right,wrong,reason]) => !q || !right || !wrong || !reason || right === wrong)) {
       throw Error('Isi modul belum lengkap: ' + topic);
     }
-    const id = [subject,level,title].map(slug).join('-');
+    const id = keepId.get([subject,level,title].join('|')) ?? [subject,level,title].map(slug).join('-');
     if (identifiers.has(id)) throw Error('Tautan modul ganda: ' + id);
     identifiers.add(id);
     const [first,...checks] = questions;
     const [question,right,wrong,reason] = first;
     const track = lessons.filter(lesson => lesson.subject === subject && lesson.level === level);
     const order = Math.max(-1,...track.map((lesson,index) => lesson.order ?? index)) + 1;
-    lessons.push({id,subject,level,title,order,goal:'Pelajari ' + title.toLocaleLowerCase('id') + ' melalui contoh dan latihan.',
+    const goalTopic = keepId.has([subject,level,title].join('|')) ? title.replace(/^Pengayaan: /,'') : title;
+    lessons.push({id,subject,level,title,order,goal:'Pelajari ' + goalTopic.toLocaleLowerCase('id') + ' melalui contoh dan latihan.',
       material:[concept],example,steps,pitfall,
       practice:[question,[wrong,right],['Coba baca petunjuk pada contoh, lalu pilih kembali.','Tepat. ' + reason],1],
       quiz:checks.map(([q,a,b,explanation],index) => index === 0 ? [q,[a,b],0,explanation] : [q,[b,a],1,explanation]),
       ...(lang ? {lang,audio} : {})});
+  }
+  for (const [id, afterId] of [
+    ['fisika-vektor-gerak','fisika-kelas-10-membaca-grafik-hasil-pengukuran'],
+    ['kimia-stoikiometri','kimia-kelas-10-hukum-dasar-kimia']
+  ]) {
+    const module = lessons.find(lesson => lesson.id === id);
+    const track = lessons.filter(lesson => lesson.subject === module.subject && lesson.level === module.level && lesson !== module)
+      .sort((a,b) => a.order - b.order);
+    const after = track.findIndex(lesson => lesson.id === afterId);
+    if (after === -1) throw Error('Prasyarat tidak ditemukan: ' + afterId);
+    track.splice(after + 1,0,module);
+    track.forEach((lesson,index) => { lesson.order = index; });
   }
   roadmapTopics.splice(0,roadmapTopics.length,...expected.values());
 }

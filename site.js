@@ -108,6 +108,11 @@ function timeline(subject, level, steps, track) {
   }).join('')}</ol></section>`;
 }
 
+const curriculumNotes = {
+  Mandarin: 'Target SMA (Kurikulum Merdeka): level Pemula, setara HSK 1. Menengah dan Lanjutan adalah pengayaan.',
+  Prancis: 'Target SMA (Kurikulum Merdeka): Pemula sampai Menengah, setara A1–A2. Lanjutan adalah pengayaan.',
+  Inggris: 'Menengah dan Lanjutan sejalan dengan Fase E–F SMA.'
+};
 const catalogFilters = {};
 function renderHome(route) {
   const target = resolveCatalog(route);
@@ -128,8 +133,8 @@ function renderHome(route) {
   if (!language && !subjects.includes('Matematika Tingkat Lanjut')) subjects.push('Matematika Tingkat Lanjut');
   const state = directSubject ? {subjects:[directSubject], levels:[ready[route][directSubject === 'Matematika Tingkat Lanjut' ? 1 : 0]], query:''}
     : (catalogFilters[route] ??= {subjects:[], levels:[], query:''});
-  const options = (items, name) => items.map(value => `<label class="catalog-option"><input type="checkbox" name="${name}" value="${value}"> ${value}</label>`).join('');
-  main.innerHTML = `<section class="section catalog">${directSubject ? `<div class="path-heading"><div><a href="#${route}">${language ? 'Semua bahasa' : 'Semua materi SMA'}</a><h1>${directSubject}</h1><p>Ikuti urutan modul atau cari topik yang ingin dipelajari.</p></div><span aria-hidden="true">${target.mark}</span></div>` : `<h1>${language ? 'Belajar Bahasa' : 'Materi SMA'}</h1>`}
+  const options = (items, name) => items.map(value => `<label class="catalog-option"><input type="checkbox" name="${name}" value="${value}"> <span>${value}${route === 'bahasa' && name === 'subject' ? `<small class="meta" style="display:block">${curriculumNotes[value]}</small>` : ''}</span></label>`).join('');
+  main.innerHTML = `<section class="section catalog">${directSubject ? `<div class="path-heading"><div><a href="#${route}">${language ? 'Semua bahasa' : 'Semua materi SMA'}</a><h1>${directSubject}</h1>${language ? `<p class="meta">${curriculumNotes[directSubject]}</p>` : ''}<p>Ikuti urutan modul atau cari topik yang ingin dipelajari.</p></div><span aria-hidden="true">${target.mark}</span></div>` : `<h1>${language ? 'Belajar Bahasa' : 'Materi SMA'}</h1>`}
     <form class="catalog-filters"><fieldset ${directSubject ? 'hidden' : ''}><legend>Pilih mata pelajaran</legend><div class="catalog-options">${options(subjects,'subject')}</div></fieldset>
     <fieldset data-refine hidden><legend>Cari dan saring modul</legend><label for="module-search">Cari topik atau judul</label><input id="module-search" type="search" placeholder="Contoh: ${language ? 'sapaan' : 'energi'}">
     <fieldset><legend>${language ? 'Tingkat' : 'Kelas'} (opsional)</legend><div class="catalog-options">${options(ready[route],'level')}</div></fieldset>

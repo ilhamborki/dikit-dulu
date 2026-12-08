@@ -92,7 +92,7 @@ test('guided navigation stops at the end of a subject and honors explicit order'
 });
 test('every agreed subject has materials at all planned levels', () => {
   const context = vm.createContext({});
-  for (const file of ['lessons.js', 'curriculum.js']) {
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','complete-roadmap.js']) {
     const path = require('node:path').join(__dirname, file);
     assert.ok(fs.existsSync(path), file + ' is missing');
     vm.runInContext(fs.readFileSync(path, 'utf8'), context);
@@ -100,7 +100,10 @@ test('every agreed subject has materials at all planned levels', () => {
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
   const lessons = vm.runInContext('lessons', context);
   assert.equal(vm.runInContext("nextLesson(lessons, 'kimia-atom').id", context), 'kimia-ikatan');
-  assert.equal(vm.runInContext("nextLesson(lessons, 'kimia-ikatan').id", context), 'kimia-stoikiometri');
+  assert.equal(vm.runInContext("nextLesson(lessons, 'kimia-kelas-10-hukum-dasar-kimia').id", context), 'kimia-stoikiometri');
+  assert.equal(vm.runInContext("nextLesson(lessons, 'fisika-kelas-10-membaca-grafik-hasil-pengukuran').id", context), 'fisika-vektor-gerak');
+  assert.equal(vm.runInContext("learningTrack(lessons, 'Matematika Wajib', 'Kelas 11').slice(0,2).map(l => l.id).join(',')", context), 'matematika-barisan,matematika-bunga');
+  assert.equal(vm.runInContext("lessons.find(l => l.id === 'matematika-wajib-kelas-11-matriks-untuk-penyajian-data').level", context), 'Kelas 10');
   for (const id of ['mandarin-hanzi','inggris-rutinitas','prancis-artikel','informatika-variabel','ekonomi-bank','matematika-trigonometri','mtl-elips','biologi-jaring','fisika-terbarukan','kimia-persamaan']) {
     assert.ok(lessons.some(lesson => lesson.id === id), id + ' is missing');
   }
@@ -160,7 +163,7 @@ test('all lessons have unique links, complete activities, and language continuat
   }
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, 'learning.js'), 'utf8'), context);
-  for (const [first, second] of [['mandarin','mandarin-sapaan'],['inggris','inggris-keluarga'],['prancis','prancis-angka'],['matematika','matematika-barisan'],['fisika','fisika-energi'],['kimia','kimia-perubahan']]) {
+  for (const [first, second] of [['mandarin','mandarin-sapaan'],['inggris','inggris-keluarga'],['prancis','prancis-angka'],['fisika','fisika-energi'],['kimia','kimia-perubahan']]) {
     assert.equal(vm.runInContext(`nextLesson(lessons, '${first}').id`, context), second);
   }
   for (const l of lessons) {

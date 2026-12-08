@@ -50,7 +50,7 @@ addTopic('Kimia','Kelas 11','kimia-ikatan','Ikatan dan bentuk molekul',
   ['Apa bentuk CO₂?',['Linear','Bengkok'],['Tepat. Dua kelompok ikatan pada C saling berlawanan.','Pada C di CO₂ tidak ada pasangan bebas yang membuat bentuknya bengkok.'],0],
   [['Satu ikatan rangkap dihitung sebagai berapa kelompok?',['Satu','Dua'],0,'Dalam VSEPR, ikatan rangkap menempati satu arah.'],['Bentuk H₂O?',['Linear','Bengkok'],1,'Dua pasangan bebas ikut menentukan susunannya.']]);
 
-addTopic('Kimia','Kelas 11','kimia-stoikiometri','Mol dan stoikiometri',
+addTopic('Kimia','Kelas 10','kimia-stoikiometri','Mol dan stoikiometri',
   'Mengubah massa menjadi mol dan memakai rasio koefisien.',
   'Jumlah mol n = massa dibagi massa molar. Koefisien persamaan setara memberikan rasio mol zat yang bereaksi atau terbentuk.',
   'Dalam CaCO₃ → CaO + CO₂, satu mol CaCO₃ menghasilkan satu mol CO₂ jika terurai sempurna. Dengan massa molar CaCO₃ sekitar 100 g/mol, 50 g menghasilkan sekitar 0,50 mol CO₂.',
@@ -269,7 +269,7 @@ addModules('Matematika Tingkat Lanjut', 'Kelas 11', 'mtl', [
 ]);
 
 addModules('Matematika Tingkat Lanjut', 'Kelas 12', 'mtl', [
-  ['limit','Limit fungsi','Menentukan limit sederhana dengan menyederhanakan bentuk aljabar.',
+  ['limit','Pengayaan: limit fungsi','Menentukan limit sederhana dengan menyederhanakan bentuk aljabar.',
     'Limit menggambarkan nilai yang didekati fungsi. Jika substitusi menghasilkan 0/0, coba sederhanakan bentuknya untuk nilai di sekitar titik.',
     'Untuk x ≠ 2, (x² − 4)/(x − 2) = x + 2. Limit saat x mendekati 2 adalah 4.',
     ['Faktorkan x² − 4 menjadi (x − 2)(x + 2).','Coret faktor x − 2 untuk x ≠ 2.','Evaluasi x + 2 saat x mendekati 2.'],
@@ -364,7 +364,7 @@ addTopic('Biologi','Kelas 12','biologi-enzim','Enzim dan metabolisme',
   ['Apa yang harus dibuat sama saat menguji pengaruh pH?',['Suhu','Nilai pH'],['Tepat. Suhu harus dikendalikan.','pH sengaja diubah sebagai variabel perlakuan.'],0],
   [['Apa yang diturunkan oleh enzim?',['Energi aktivasi','Jumlah atom reaktan'],0,'Energi aktivasi yang lebih rendah mempercepat reaksi.'],['Suhu sangat tinggi bisa menyebabkan apa?',['Perubahan struktur enzim','Aktivitas selalu bertambah'],0,'Perubahan bentuk dapat menurunkan aktivitas.']]);
 
-addTopic('Fisika','Kelas 11','fisika-vektor-gerak','Vektor dan gerak',
+addTopic('Fisika','Kelas 10','fisika-vektor-gerak','Vektor dan gerak',
   'Membedakan jarak tempuh dari perpindahan dalam satu dimensi.',
   'Jarak adalah total panjang lintasan. Perpindahan adalah posisi akhir dikurangi posisi awal dan memiliki arah.',
   'Berjalan 7 m ke timur, lalu 3 m ke barat menghasilkan jarak 10 m dan perpindahan 4 m ke timur.',
@@ -391,7 +391,7 @@ addTopic('Kimia','Kelas 11','kimia-atom','Struktur atom dan sistem periodik',
   ['Atom netral dengan Z = 8 dan A = 16 punya berapa neutron?',['8','16'],['Tepat. 16 − 8 = 8.','16 adalah jumlah proton dan neutron.'],0],
   [['Apa yang menentukan identitas unsur?',['Jumlah proton','Jumlah neutron'],0,'Jumlah proton menetapkan nomor atom.'],['Berapa elektron dalam atom netral dengan 6 proton?',['6','12'],0,'Untuk atom netral, jumlah keduanya sama.']]);
 
-addTopic('Kimia','Kelas 12','kimia-asam-basa','Asam, basa, dan pH',
+addTopic('Kimia','Kelas 12','kimia-asam-basa','Pengayaan: asam, basa, dan pH',
   'Mengurutkan keasaman larutan dari nilai pH.',
   'pH mengukur keasaman secara logaritmik. Pada 25 °C, pH di bawah 7 bersifat asam, sekitar 7 netral, dan di atas 7 basa.',
   'Larutan A memiliki pH 3 dan larutan B pH 5. A lebih asam daripada B.',
@@ -485,7 +485,8 @@ const prerequisiteSequences = [
   ['inggris','inggris-keluarga','inggris-rutinitas','inggris-jadwal','inggris-arah','inggris-belanja'],
   ['prancis','prancis-angka','prancis-artikel','prancis-etre-avoir','prancis-rutinitas','prancis-makanan','prancis-arah'],
   ['fisika-vektor-gerak','fisika-newton'],
-  ['kimia-atom','kimia-ikatan','kimia-stoikiometri'],
+  ['kimia-atom','kimia-ikatan'],
+  ['matematika-barisan','matematika-bunga'],
   ['mtl-polinomial','mtl-matriks-transformasi','mtl-vektor','mtl-trigonometri'],
   ['mtl-elips','mtl-distribusi-peluang','mtl-limit','mtl-turunan','mtl-integral']
 ];

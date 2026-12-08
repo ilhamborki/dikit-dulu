@@ -23,8 +23,8 @@ const pendingTopics = {
     'Kelas 12': 'APBN, APBD, dan pajak|Perdagangan internasional|Persamaan dasar akuntansi|Siklus akuntansi sederhana'
   },
   'Matematika Wajib': {
-    'Kelas 10': 'Persamaan dan pertidaksamaan|Fungsi kuadrat dan eksponensial|Statistika dan peluang dasar',
-    'Kelas 11': 'Matriks untuk penyajian data|Komposisi dan invers fungsi|Transformasi fungsi|Lingkaran',
+    'Kelas 10': 'Persamaan dan pertidaksamaan|Fungsi kuadrat dan eksponensial|Statistika dan peluang dasar|Matriks untuk penyajian data',
+    'Kelas 11': 'Komposisi dan invers fungsi|Transformasi fungsi|Lingkaran',
     'Kelas 12': 'Asosiasi dan regresi linear|Aturan pencacahan|Peluang bersyarat|Kejadian independen'
   },
   'Matematika Tingkat Lanjut': {
@@ -41,9 +41,9 @@ const pendingTopics = {
     'Kelas 12': 'Bunyi dan optik|Listrik dan magnet|Induksi elektromagnetik|Fisika modern'
   },
   Kimia: {
-    'Kelas 10': 'Hukum dasar kimia|Kimia hijau',
+    'Kelas 10': 'Hukum dasar kimia|Pengayaan: kimia hijau',
     'Kelas 11': 'Sistem periodik unsur|Termokimia|Laju reaksi|Kesetimbangan',
-    'Kelas 12': 'Larutan penyangga|Kelarutan|Redoks dan elektrokimia|Senyawa karbon|Polimer'
+    'Kelas 12': 'Pengayaan: larutan penyangga|Pengayaan: kelarutan|Redoks dan elektrokimia|Senyawa karbon|Polimer'
   }
 };
 const roadmapTopics = Object.entries(pendingTopics).flatMap(([subject, levels]) =>
