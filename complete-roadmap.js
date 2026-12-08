@@ -21,6 +21,7 @@
     track.sort((a,b) => (a.order ?? Infinity) - (b.order ?? Infinity));
     track.forEach((lesson,index) => { lesson.order = index; });
   }
+  const usedNotes = new Set();
   for (const [subject,level,title,concept,example,steps,pitfall,questions,lang,audio] of [...remainingLanguage,...remainingSchool]) {
     const topic = key({subject,level,title});
     if (!expected.delete(topic)) throw Error('Topik tidak terdaftar atau ganda: ' + topic);
@@ -29,6 +30,8 @@
       throw Error('Isi modul belum lengkap: ' + topic);
     }
     const id = keepId.get([subject,level,title].join('|')) ?? [subject,level,title].map(slug).join('-');
+    const note = moduleNotes[id];
+    if (note) usedNotes.add(id);
     if (identifiers.has(id)) throw Error('Tautan modul ganda: ' + id);
     identifiers.add(id);
     const [first,...checks] = questions;
@@ -36,11 +39,14 @@
     const track = lessons.filter(lesson => lesson.subject === subject && lesson.level === level);
     const order = Math.max(-1,...track.map((lesson,index) => lesson.order ?? index)) + 1;
     const goalTopic = keepId.has([subject,level,title].join('|')) ? title.replace(/^Pengayaan: /,'') : title;
-    lessons.push({id,subject,level,title,order,goal:'Pelajari ' + goalTopic.toLocaleLowerCase('id') + ' melalui contoh dan latihan.',
+    lessons.push({id,subject,level,title,order,goal:note?.goal ?? ('Pelajari ' + goalTopic.toLocaleLowerCase('id') + ' melalui contoh dan latihan.'),
       material:[concept],example,steps,pitfall,
-      practice:[question,[wrong,right],['Coba baca petunjuk pada contoh, lalu pilih kembali.','Tepat. ' + reason],1],
+      practice:[question,[wrong,right],[note?.wrong ?? 'Coba baca petunjuk pada contoh, lalu pilih kembali.','Tepat. ' + reason],1],
       quiz:checks.map(([q,a,b,explanation],index) => index === 0 ? [q,[a,b],0,explanation] : [q,[b,a],1,explanation]),
       ...(lang ? {lang,audio} : {})});
+  }
+  for (const key of Object.keys(moduleNotes)) {
+    if (!usedNotes.has(key)) throw Error('Catatan modul tidak dipakai: ' + key);
   }
   for (const [id, afterId] of [
     ['fisika-vektor-gerak','fisika-kelas-10-membaca-grafik-hasil-pengukuran'],

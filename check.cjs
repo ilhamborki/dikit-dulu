@@ -20,7 +20,7 @@ test('shelf navigation detects both edges and tolerates fractional scrolling', (
 });
 test('all 95 remaining topics have exactly one complete learnable module', () => {
   const context = vm.createContext({});
-  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','complete-roadmap.js']) {
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','module-notes.js','complete-roadmap.js']) {
     vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
   }
   assert.equal(vm.runInContext('lessons.length', context), 164);
@@ -92,7 +92,7 @@ test('guided navigation stops at the end of a subject and honors explicit order'
 });
 test('every agreed subject has materials at all planned levels', () => {
   const context = vm.createContext({});
-  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','complete-roadmap.js']) {
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','module-notes.js','complete-roadmap.js']) {
     const path = require('node:path').join(__dirname, file);
     assert.ok(fs.existsSync(path), file + ' is missing');
     vm.runInContext(fs.readFileSync(path, 'utf8'), context);
