@@ -128,6 +128,7 @@ function openDetails(id, trigger) {
   },{once:true});
   dialog.showModal();
   animateDetails(dialog,lesson);
+  if (trigger.matches?.('a.subject-cover')) expandFromCard(dialog,trigger);
   if (audio) wireDialogAudio(dialog);
 }
 function wireDialogAudio(dialog) {
@@ -165,6 +166,7 @@ function enhanceDesign(route,lesson) {
       card.style.setProperty('--poster-text',coverColors[id][1]);
       const episode = lessons.find(item => item.id === card.dataset.lesson);
       if (!episode) continue;
+      card.setAttribute('aria-haspopup','dialog');
       if (progress.status?.[episode.id]) card.insertAdjacentHTML('beforeend',`<progress max="100" value="${percent(episode)}" aria-label="Progres kuis ${episode.title}"></progress>`);
       card.parentElement.insertAdjacentHTML('beforeend',`<div class="cover-details"><div><a class="round-action poster-play" href="#modul/${episode.id}" aria-label="Buka ${episode.title}">${lineIcon('play')}</a>${saveButton(episode.id)}<button type="button" class="round-action" data-info="${episode.id}" aria-label="Info ${episode.title}">${lineIcon('info')}</button></div><strong>${episode.title}</strong><small>${card.querySelector('.episode-tag').textContent} · ${progressLabel(episode.id)}</small></div>`);
     }
@@ -236,15 +238,11 @@ document.addEventListener('click',event => {
   if (button.dataset.designJump) document.getElementById(button.dataset.designJump)?.focus();
 });
 const searchToggle = document.getElementById('nav-search');
-let lastScroll = scrollY;
 let openSearchOnRoute = false;
+// Menu atas selalu terlihat; latarnya menjadi gelap setelah halaman digulir.
 function synchronizeNav() {
   document.body.classList.toggle('past-hero-top',scrollY > 40);
-  if (scrollY <= 300 || scrollY < lastScroll || document.body.classList.contains('search-expanded'))
-    document.body.classList.remove('nav-concealed');
-  else if (scrollY > lastScroll && !document.querySelector('header').contains(document.activeElement))
-    document.body.classList.add('nav-concealed');
-  lastScroll = scrollY;
+  document.body.classList.remove('nav-concealed');
 }
 window.addEventListener('scroll',synchronizeNav,{passive:true});
 searchToggle.addEventListener('click',() => {
@@ -306,6 +304,23 @@ window.addEventListener('hashchange',event => {
     exitScroll = scrollY;
   }
   if (from.startsWith('modul/') && !to.startsWith('modul/')) restoreScroll = exitTarget(to) === exitRoute ? exitScroll : null;
+});
+// Klik kartu episode membuka jendela detail (seperti kartu Netflix), bukan langsung masuk modul.
+function expandFromCard(dialog,card) {
+  if (!motionAllowed() || !card?.isConnected) return;
+  const from = card.getBoundingClientRect();
+  const to = dialog.getBoundingClientRect();
+  if (!from.width || !to.width) return;
+  dialog.animate([
+    {transformOrigin:'top left',transform:`translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`,opacity:.4,borderRadius:'8px'},
+    {transformOrigin:'top left',transform:'none',opacity:1,borderRadius:'12px'}
+  ],{duration:380,easing:motionEase});
+}
+document.addEventListener('click',event => {
+  const card = event.target.closest('a.subject-cover[data-lesson]');
+  if (!card || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openDetails(card.dataset.lesson,card);
 });
 document.addEventListener('keydown',event => {
   if (event.key !== 'Escape' || !document.body.classList.contains('lesson-view')) return;

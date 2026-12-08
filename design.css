@@ -42,7 +42,7 @@ body,body.browse-home {
 [hidden]{display:none!important}
 h1,h2,h3,.brand,.cover-mark,.path-number,.detail-glyph{font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;letter-spacing:-.027em}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-body>header{position:absolute;z-index:5;inset:0 0 auto;background:transparent;border:0;transition:background-color 200ms}
+body>header{position:fixed;z-index:5;inset:0 0 auto;background:linear-gradient(#0b0f0ccc,transparent);border:0;transition:background-color 200ms}
 body.past-hero-top>header{position:fixed;background:var(--bg)}
 header .bar{width:auto;min-height:var(--nav-height);margin:0;padding:.55rem var(--gutter);gap:1rem;justify-content:flex-start}
 header .brand{font-size:22px;font-weight:800;white-space:nowrap}
