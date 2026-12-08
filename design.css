@@ -310,6 +310,9 @@ input[type=search]#module-search{background:var(--surface-2);color:var(--text)}
 .detail-episodes a[aria-current=true]{background:#1f2a22;box-shadow:inset 3px 0 0 var(--accent)}
 .detail-episodes small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:768px){.browse-home .subject-cover .cover-mark{inset:0 0 50% 0;font-size:32px}}
+/* Tombol keluar dari modul */
+.lesson-exit{flex:none;display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:0 .9rem 0 .6rem;margin-right:.35rem;border-radius:6px;background:var(--text);color:var(--bg);font-weight:700;text-decoration:none}
+.lesson-exit:is(:hover,:focus-visible){background:var(--accent);color:var(--bg)}
 @media(prefers-reduced-motion:reduce){
   .js-motion .motion-wait{opacity:1;transform:none}
   .nav-concealed>header{transform:none}

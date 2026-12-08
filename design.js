@@ -190,6 +190,7 @@ function enhanceDesign(route,lesson) {
     const jumps = article.querySelector('.lesson-jumps');
     jumps.innerHTML = moduleSections(lesson).map(([target,label]) => `<button type="button" data-design-jump="${target}">${label}</button>`).join('');
     banner.after(jumps);
+    jumps.insertAdjacentHTML('afterbegin',`<a class="lesson-exit" href="#${exitRoute}" aria-label="Keluar dari modul, kembali ke ${exitLabel(exitRoute)}" title="Keluar (Esc)">${lineIcon('back')}<span>${exitLabel(exitRoute)}</span></a>`);
     const player = article.querySelector('.tone-recording audio');
     if (player) {
       player.setAttribute('preload','none');
@@ -201,6 +202,11 @@ function enhanceDesign(route,lesson) {
       destinationSection = undefined;
       if (target) requestAnimationFrame(() => target.focus());
     }
+  }
+  if (!lesson && restoreScroll !== null) {
+    const top = restoreScroll;
+    restoreScroll = null;
+    requestAnimationFrame(() => window.scrollTo(0,top));
   }
 }
 function saveElement(id) {
@@ -276,6 +282,35 @@ window.addEventListener('hashchange',() => {
 });
 document.addEventListener('input',event => {
   if (event.target.id === 'home-query') document.body.classList.toggle('search-results',Boolean(event.target.value.trim()));
+});
+// Tombol keluar dari modul: ingat halaman asal dan posisi gulirnya.
+iconPaths.back = 'M15 5l-7 7 7 7';
+let exitRoute = 'beranda';
+let exitScroll = 0;
+let restoreScroll = null;
+function exitTarget(route) {
+  return route === 'daftarku' || resolveCatalog(route) ? route : 'beranda';
+}
+function exitLabel(route) {
+  if (route === 'daftarku') return 'Daftarku';
+  const target = resolveCatalog(route);
+  if (target?.subject) return target.subject;
+  if (target) return target.group === 'bahasa' ? 'Bahasa' : 'Materi SMA';
+  return 'Beranda';
+}
+window.addEventListener('hashchange',event => {
+  const from = new URL(event.oldURL).hash.slice(1);
+  const to = location.hash.slice(1);
+  if (!from.startsWith('modul/') && to.startsWith('modul/')) {
+    exitRoute = exitTarget(from);
+    exitScroll = scrollY;
+  }
+  if (from.startsWith('modul/') && !to.startsWith('modul/')) restoreScroll = exitTarget(to) === exitRoute ? exitScroll : null;
+});
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Escape' || !document.body.classList.contains('lesson-view')) return;
+  if (document.querySelector('dialog[open]') || document.body.classList.contains('search-expanded')) return;
+  location.hash = exitRoute;
 });
 window.removeEventListener('hashchange',render);
 window.addEventListener('hashchange',event => {
