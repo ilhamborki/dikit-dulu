@@ -76,7 +76,7 @@ addTopic('Inggris','Pemula','inggris-rutinitas','Rutinitas dan simple present',
   ['Tentukan subjeknya: I atau Maya.','Pilih study untuk I dan studies untuk Maya.','Tambahkan penanda kebiasaan seperti every morning.'],
   'Setelah does dalam pertanyaan atau doesn’t dalam kalimat negatif, gunakan bentuk dasar: Does Maya study?',
   ['Mana yang benar untuk rutinitas Maya?',['Maya study every day.','Maya studies every day.'],['Untuk subjek Maya, ubah study menjadi studies.','Tepat. Maya bisa diganti dengan she.'],1],
-  [['Mana pertanyaan yang benar?',['Does Maya studies?','Does Maya study?'],1,'Setelah does, gunakan study.'],['Apa arti every evening?',['Setiap malam','Kemarin malam'],0,'Every menyatakan kegiatan berulang.']],
+  [['Mana pertanyaan yang benar?',['Does Maya studies?','Does Maya study?'],1,'Setelah does, gunakan study.'],['Apa arti every evening?',['Setiap sore','Kemarin sore'],0,'Every menyatakan kegiatan berulang.']],
   'en-US',[['Rutinitas saya','I study every morning.'],['Rutinitas Maya','Maya studies every evening.']]);
 
 addTopic('Prancis','Pemula','prancis-artikel','Artikel dan gender kata benda',
@@ -221,7 +221,7 @@ addTopic('Inggris','Lanjutan','inggris-makna-tersirat','Membaca kritis dan makna
   ['Garisbawahi dua petunjuk: lights were off dan back at nine.','Tarik simpulan terbatas: akses tampaknya belum tersedia.','Hindari menambah dugaan, misalnya bahwa petugas sedang sakit.'],
   'Inferensi yang baik membutuhkan petunjuk. Informasi yang masuk akal saja belum cukup jika teks tidak mendukungnya.',
   ['Apa inferensi paling kuat dari contoh?',['The library is probably closed now.','The librarian is definitely ill.'],['Tepat. Kedua petunjuk mendukung status tutup.','Teks tidak menjelaskan alasan perpustakaan tutup.'],0],
-  [['Mana pilihan yang menjaga ketidakpastian?',['This proves…','This suggests…'],1,'Suggests mengisyaratkan dukungan tanpa kepastian.'],['Apa yang tertulis secara eksplisit?',['The lights were off.','The staff were absent all day.'],0,'Kalimat pertama disebut langsung.']],
+  [['Mana pilihan yang menjaga ketidakpastian?',['This proves…','This suggests…'],1,'Suggests mengisyaratkan dukungan tanpa kepastian.'],['Apa yang tertulis secara eksplisit?',['The lights were off.','The staff were absent all day.'],0,'“The lights were off” disebut langsung dalam teks.']],
   'en-US',[['Bacaan contoh','The library lights were off, and a sign said: Back at nine.']]);
 
 addTopic('Prancis','Menengah','prancis-cerita-lampau','Passé composé dan imparfait',
