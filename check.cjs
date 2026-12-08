@@ -11,6 +11,24 @@ test('quiz attempts survive reopening and expose only mistaken answers for revie
   assert.equal(vm.runInContext("trackProgress([{id:'fisika'},{id:'gerak'}],progressSaved).next.id", context),'gerak');
   assert.equal(vm.runInContext("trackProgress([{id:'fisika'},{id:'gerak'}],progressSaved).completed", context),1);
 });
+test('answer options are shuffled for display without changing their values', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'learning.js'),'utf8'), context);
+  for (const count of [2,3,4]) {
+    const seen = new Set();
+    for (let run = 0; run < 200; run++) {
+      const order = vm.runInContext(`choiceOrder(${count})`, context);
+      assert.deepEqual([...order].sort((a,b) => a-b), Array.from({length:count}, (_,index) => index));
+      seen.add(order[0]);
+    }
+    assert.equal(seen.size, count, 'every option can appear first when there are ' + count + ' options');
+  }
+  assert.equal(vm.runInContext('choiceOrder(2, () => 0).join()', context), '1,0');
+  assert.equal(vm.runInContext('choiceOrder(2, () => 0.99).join()', context), '0,1');
+  const site = fs.readFileSync(require('node:path').join(__dirname,'site.js'),'utf8');
+  assert.ok(site.includes('choiceOrder(practice[1].length)'), 'practice options must use choiceOrder');
+  assert.ok(site.includes('choiceOrder(choices.length)'), 'quiz options must use choiceOrder');
+});
 test('shelf navigation detects both edges and tolerates fractional scrolling', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'learning.js'),'utf8'), context);

@@ -31,6 +31,16 @@ function measureTape(start, end) {
   return {start: left, end, length: end - left};
 }
 
+// Display order only: each option keeps its original index as its value.
+function choiceOrder(count, random = Math.random) {
+  const order = Array.from({length:count}, (_,index) => index);
+  for (let index = count - 1; index > 0; index--) {
+    const swap = Math.floor(random() * (index + 1));
+    [order[index], order[swap]] = [order[swap], order[index]];
+  }
+  return order;
+}
+
 function gradeQuiz(quiz, answers) {
   const wrong = quiz.flatMap((item,index) => answers[index] === String(item[2]) ? [] : [index]);
   return {answers,wrong,score:quiz.length - wrong.length};
