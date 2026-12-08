@@ -29,6 +29,28 @@ test('answer options are shuffled for display without changing their values', ()
   assert.ok(site.includes('choiceOrder(practice[1].length)'), 'practice options must use choiceOrder');
   assert.ok(site.includes('choiceOrder(choices.length)'), 'quiz options must use choiceOrder');
 });
+test('curriculum additions are placed after their prerequisites', () => {
+  const context = vm.createContext({});
+  for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','module-notes.js','complete-roadmap.js','learning.js']) {
+    vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
+  }
+  for (const [before, added] of [
+    ['kimia-perubahan','kimia-kelas-10-partikel-penyusun-materi'],
+    ['kimia-ikatan','kimia-kelas-11-gaya-antarmolekul'],
+    ['kimia-kelas-12-kelarutan','kimia-kelas-12-sifat-koligatif-larutan'],
+    ['biologi','biologi-kelas-10-virus-bakteri-dan-jamur'],
+    ['fisika-kelas-12-listrik-dan-magnet','fisika-kelas-12-teori-dasar-digital'],
+    ['matematika-wajib-kelas-10-persamaan-dan-pertidaksamaan','matematika-wajib-kelas-10-sistem-pertidaksamaan-linear-dua-variabel'],
+    ['matematika-wajib-kelas-10-statistika-dan-peluang-dasar','matematika-wajib-kelas-10-kuartil-dan-box-plot'],
+    ['matematika-wajib-kelas-12-aturan-pencacahan','matematika-wajib-kelas-12-peluang-dasar'],
+    ['mtl-distribusi-peluang','matematika-tingkat-lanjut-kelas-12-distribusi-binomial'],
+    ['matematika-tingkat-lanjut-kelas-12-distribusi-binomial','matematika-tingkat-lanjut-kelas-12-distribusi-normal']
+  ]) {
+    assert.equal(vm.runInContext(`nextLesson(lessons, '${before}').id`, context), added);
+  }
+  assert.equal(vm.runInContext("lessons.find(l => l.id === 'matematika-wajib-kelas-10-statistika-dan-peluang-dasar').title", context), 'Statistika dasar');
+  assert.equal(vm.runInContext("lessons.filter(l => /^Pelajari /.test(l.goal)).length", context), 0);
+});
 test('shelf navigation detects both edges and tolerates fractional scrolling', () => {
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'learning.js'),'utf8'), context);
@@ -36,12 +58,12 @@ test('shelf navigation detects both edges and tolerates fractional scrolling', (
   assert.equal(vm.runInContext('shelfEdges(120, 300, 650).next',context), true);
   assert.equal(vm.runInContext('shelfEdges(349.5, 300, 650).next',context), false);
 });
-test('all 95 remaining topics have exactly one complete learnable module', () => {
+test('all 105 remaining topics have exactly one complete learnable module', () => {
   const context = vm.createContext({});
   for (const file of ['lessons.js','curriculum.js','roadmap.js','remaining-language.js','remaining-school.js','module-notes.js','complete-roadmap.js']) {
     vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
   }
-  assert.equal(vm.runInContext('lessons.length', context), 164);
+  assert.equal(vm.runInContext('lessons.length', context), 174);
   assert.equal(vm.runInContext('roadmapTopics.length', context), 0);
   assert.equal(vm.runInContext("lessons.filter(item => item.subject === 'Fisika' && item.level === 'Kelas 10').sort((a,b) => a.order-b.order)[0].id", context), 'fisika');
   const added = vm.runInContext('lessons.slice(69)', context);

@@ -5,7 +5,8 @@
     ['Matematika Wajib|Kelas 10|Matriks untuk penyajian data','matematika-wajib-kelas-11-matriks-untuk-penyajian-data'],
     ['Kimia|Kelas 10|Pengayaan: kimia hijau','kimia-kelas-10-kimia-hijau'],
     ['Kimia|Kelas 12|Pengayaan: larutan penyangga','kimia-kelas-12-larutan-penyangga'],
-    ['Kimia|Kelas 12|Pengayaan: kelarutan','kimia-kelas-12-kelarutan']
+    ['Kimia|Kelas 12|Pengayaan: kelarutan','kimia-kelas-12-kelarutan'],
+    ['Matematika Wajib|Kelas 10|Statistika dasar','matematika-wajib-kelas-10-statistika-dan-peluang-dasar']
   ]);
   const key = ({subject,level,title}) => JSON.stringify([subject,level,title]);
   const expected = new Map(roadmapTopics.map(topic => [key(topic),topic]));
@@ -50,7 +51,17 @@
   }
   for (const [id, afterId] of [
     ['fisika-vektor-gerak','fisika-kelas-10-membaca-grafik-hasil-pengukuran'],
-    ['kimia-stoikiometri','kimia-kelas-10-hukum-dasar-kimia']
+    ['kimia-stoikiometri','kimia-kelas-10-hukum-dasar-kimia'],
+    ['kimia-kelas-10-partikel-penyusun-materi','kimia-perubahan'],
+    ['kimia-kelas-11-gaya-antarmolekul','kimia-ikatan'],
+    ['kimia-kelas-12-sifat-koligatif-larutan','kimia-kelas-12-kelarutan'],
+    ['biologi-kelas-10-virus-bakteri-dan-jamur','biologi'],
+    ['fisika-kelas-12-teori-dasar-digital','fisika-kelas-12-listrik-dan-magnet'],
+    ['matematika-wajib-kelas-10-sistem-pertidaksamaan-linear-dua-variabel','matematika-wajib-kelas-10-persamaan-dan-pertidaksamaan'],
+    ['matematika-wajib-kelas-10-kuartil-dan-box-plot','matematika-wajib-kelas-10-statistika-dan-peluang-dasar'],
+    ['matematika-wajib-kelas-12-peluang-dasar','matematika-wajib-kelas-12-aturan-pencacahan'],
+    ['matematika-tingkat-lanjut-kelas-12-distribusi-binomial','mtl-distribusi-peluang'],
+    ['matematika-tingkat-lanjut-kelas-12-distribusi-normal','matematika-tingkat-lanjut-kelas-12-distribusi-binomial']
   ]) {
     const module = lessons.find(lesson => lesson.id === id);
     const track = lessons.filter(lesson => lesson.subject === module.subject && lesson.level === module.level && lesson !== module)

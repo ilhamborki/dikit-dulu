@@ -23,27 +23,28 @@ const pendingTopics = {
     'Kelas 12': 'APBN, APBD, dan pajak|Perdagangan internasional|Persamaan dasar akuntansi|Siklus akuntansi sederhana'
   },
   'Matematika Wajib': {
-    'Kelas 10': 'Persamaan dan pertidaksamaan|Fungsi kuadrat dan eksponensial|Statistika dan peluang dasar|Matriks untuk penyajian data',
+    'Kelas 10': 'Persamaan dan pertidaksamaan|Fungsi kuadrat dan eksponensial|Statistika dasar|Matriks untuk penyajian data|Sistem pertidaksamaan linear dua variabel|Kuartil dan box plot',
     'Kelas 11': 'Komposisi dan invers fungsi|Transformasi fungsi|Lingkaran',
-    'Kelas 12': 'Asosiasi dan regresi linear|Aturan pencacahan|Peluang bersyarat|Kejadian independen'
+    'Kelas 12': 'Asosiasi dan regresi linear|Aturan pencacahan|Peluang bersyarat|Kejadian independen|Peluang dasar'
   },
   'Matematika Tingkat Lanjut': {
-    'Kelas 11': 'Fungsi rasional|Fungsi akar|Fungsi logaritma|Fungsi potongan'
+    'Kelas 11': 'Fungsi rasional|Fungsi akar|Fungsi logaritma|Fungsi potongan',
+    'Kelas 12': 'Distribusi binomial|Distribusi normal'
   },
   Biologi: {
-    'Kelas 10': 'Perubahan lingkungan|Konservasi',
+    'Kelas 10': 'Perubahan lingkungan|Konservasi|Virus, bakteri, dan jamur',
     'Kelas 11': 'Transport membran|Pembelahan sel|Sistem organ manusia|Pertumbuhan dan perkembangan',
     'Kelas 12': 'DNA dan ekspresi gen|Pewarisan sifat|Evolusi|Prinsip dan aplikasi bioteknologi'
   },
   Fisika: {
     'Kelas 10': 'Membaca grafik hasil pengukuran',
     'Kelas 11': 'Usaha dan energi|Momentum dan impuls|Rotasi|Fluida|Suhu dan kalor',
-    'Kelas 12': 'Bunyi dan optik|Listrik dan magnet|Induksi elektromagnetik|Fisika modern'
+    'Kelas 12': 'Bunyi dan optik|Listrik dan magnet|Induksi elektromagnetik|Fisika modern|Teori dasar digital'
   },
   Kimia: {
-    'Kelas 10': 'Hukum dasar kimia|Pengayaan: kimia hijau',
-    'Kelas 11': 'Sistem periodik unsur|Termokimia|Laju reaksi|Kesetimbangan',
-    'Kelas 12': 'Pengayaan: larutan penyangga|Pengayaan: kelarutan|Redoks dan elektrokimia|Senyawa karbon|Polimer'
+    'Kelas 10': 'Hukum dasar kimia|Pengayaan: kimia hijau|Partikel penyusun materi',
+    'Kelas 11': 'Sistem periodik unsur|Termokimia|Laju reaksi|Kesetimbangan|Gaya antarmolekul',
+    'Kelas 12': 'Pengayaan: larutan penyangga|Pengayaan: kelarutan|Redoks dan elektrokimia|Senyawa karbon|Polimer|Sifat koligatif larutan'
   }
 };
 const roadmapTopics = Object.entries(pendingTopics).flatMap(([subject, levels]) =>
