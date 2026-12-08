@@ -59,7 +59,7 @@ function openDetails(id, trigger) {
   infoDialog.innerHTML = `<div class="detail-banner" style="${coverStyle(cover.colors)}"><span class="detail-glyph" aria-hidden="true">${cover.glyph}</span>
     <button type="button" class="round-action detail-close" aria-label="Tutup detail">${lineIcon('close')}</button>
     <h2 id="detail-title">${lesson.title}</h2><div class="detail-actions"><a class="feature-start" href="#modul/${id}">${lineIcon('play')}${progress.status?.[id] ? 'Lanjutkan' : 'Mulai'}</a>${saveButton(id)}
-    ${lesson.audio ? `<button type="button" class="round-action" data-preview-audio aria-label="Dengarkan contoh">${lineIcon('audio')}</button>` : ''}</div></div>
+    ${lesson.audio && !audio ? `<button type="button" class="round-action" data-preview-audio aria-label="Dengarkan contoh">${lineIcon('audio')}</button>` : ''}</div></div>
     <div class="detail-body"><div class="detail-info"><div><p class="detail-progress">Progres kuis ${percent(lesson)}%</p><p>${lesson.level} · ${moduleSections(lesson).length} bagian</p><p>${lesson.goal}</p></div><div><p><strong>Mata pelajaran:</strong> ${lesson.subject}</p><p><strong>Ada:</strong> Materi, latihan, dan kuis</p>${audio ? '<p><strong>Audio:</strong> Wikimedia Commons, CC BY 3.0</p>' : ''}</div></div>
     <h3>Isi modul</h3><ol class="detail-episodes">${moduleSections(lesson).map(([target,label,description],index) => `<li><a data-section-link="${target}" href="#modul/${id}"><span class="episode-number" aria-hidden="true">${index+1}</span><span class="episode-thumb" aria-hidden="true" style="${coverStyle(cover.colors)}">${cover.glyph}</span><span><strong>${label}</strong><small>${description}</small></span><span class="episode-status">${target === 'quiz-heading' && progress.status?.[id] === 'done' ? 'Selesai' : 'Belum'}</span></a></li>`).join('')}</ol></div>`;
   document.body.append(infoDialog);
@@ -84,12 +84,7 @@ function openDetails(id, trigger) {
     close();
   });
   dialog.querySelector('[data-preview-audio]')?.addEventListener('click',() => {
-    if (audio) {
-      const player = document.createElement('audio');
-      player.innerHTML = `<source src="${toneMp3}" type="audio/mpeg"><source src="mandarin-empat-nada.ogg" type="audio/ogg">`;
-      player.play().catch(() => {});
-      dialog.addEventListener('close',() => player.pause(),{once:true});
-    } else if (window.speechSynthesis) {
+    if (window.speechSynthesis) {
       const speech = new SpeechSynthesisUtterance(lesson.audio[0][1]);
       speech.lang = lesson.lang;
       speechSynthesis.speak(speech);
@@ -104,6 +99,18 @@ function openDetails(id, trigger) {
   },{once:true});
   dialog.showModal();
   animateDetails(dialog,lesson);
+  if (audio) wireDialogAudio(dialog);
+}
+function wireDialogAudio(dialog) {
+  const button = makeAudioButton('Dengarkan empat nada');
+  dialog.querySelector('.detail-actions').append(button);
+  const player = document.createElement('audio');
+  player.preload = 'none';
+  player.innerHTML = `<source src="${toneMp3}" type="audio/mpeg"><source src="mandarin-empat-nada.ogg" type="audio/ogg">`;
+  dialog.append(player);
+  wireTonePlayer(player,button,[...dialog.querySelectorAll('.detail-tones > *')]);
+  player.addEventListener('play',() => heroAudio?.pause());
+  dialog.addEventListener('close',() => player.pause(),{once:true});
 }
 function enhanceDesign(route,lesson) {
   const hero = main.querySelector('.feature-stage');
