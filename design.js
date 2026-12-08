@@ -168,7 +168,13 @@ function enhanceDesign(route,lesson) {
       if (!episode) continue;
       card.setAttribute('aria-haspopup','dialog');
       if (progress.status?.[episode.id]) card.insertAdjacentHTML('beforeend',`<progress max="100" value="${percent(episode)}" aria-label="Progres kuis ${episode.title}"></progress>`);
-      card.parentElement.insertAdjacentHTML('beforeend',`<div class="cover-details"><div><a class="round-action poster-play" href="#modul/${episode.id}" aria-label="Buka ${episode.title}">${lineIcon('play')}</a>${saveButton(episode.id)}<button type="button" class="round-action" data-info="${episode.id}" aria-label="Info ${episode.title}">${lineIcon('info')}</button></div><strong>${episode.title}</strong><small>${card.querySelector('.episode-tag').textContent} · ${progressLabel(episode.id)}</small></div>`);
+      card.parentElement.insertAdjacentHTML('beforeend',`<div class="cover-details"><div><a class="round-action poster-play" href="#modul/${episode.id}" aria-label="Buka ${episode.title}">${lineIcon('play')}</a>${saveButton(episode.id)}<button type="button" class="round-action" data-info="${episode.id}" aria-label="Info ${episode.title}">${lineIcon('info')}</button></div><p>${episode.goal}</p><small>${card.querySelector('.episode-tag').textContent} · ${progressLabel(episode.id)}</small></div>`);
+      card.parentElement.addEventListener('pointerenter',() => {
+        const row = card.closest('ul').getBoundingClientRect();
+        const box = card.getBoundingClientRect();
+        card.parentElement.dataset.edge = box.left < row.left - 1 || box.right > row.right + 1 ? 'partial'
+          : box.left - row.left < 40 ? 'start' : row.right - box.right < 40 ? 'end' : '';
+      });
     }
     animateHome(hero);
   }
