@@ -217,3 +217,31 @@ test('all lessons have unique links, complete activities, and language continuat
     }
   }
 });
+
+test('deepened modules have explanations, guided examples, summaries, and five valid quiz questions', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+  const scripts = [...html.matchAll(/<script defer src="([^"?]+)/g)].map(match => match[1]);
+  assert.ok(scripts.indexOf('module-depth.js') > scripts.indexOf('complete-roadmap.js'), 'module-depth.js must load after complete-roadmap.js');
+  const context = vm.createContext({});
+  for (const file of scripts.filter(file => !['site.js','design.js'].includes(file))) {
+    vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,file),'utf8'), context);
+  }
+  const lessons = vm.runInContext('lessons', context);
+  const deep = lessons.filter(lesson => lesson.depthAdded);
+  assert.ok(deep.length >= 19, 'at least the Matematika Wajib modules are deepened');
+  for (const subject of ['Matematika Wajib']) {
+    assert.ok(lessons.filter(lesson => lesson.subject === subject).every(lesson => lesson.depthAdded), subject + ' modules are all deepened');
+  }
+  for (const lesson of deep) {
+    assert.ok(lesson.material.length >= 3, lesson.id + ' has at least three explanation paragraphs');
+    assert.ok(Array.isArray(lesson.examples) && lesson.examples.length >= 2, lesson.id + ' has guided examples');
+    for (const [question, steps] of lesson.examples) assert.ok(question && Array.isArray(steps) && steps.length >= 2 && steps.every(Boolean), lesson.id + ' guided example is complete');
+    assert.ok(Array.isArray(lesson.summary) && lesson.summary.length >= 3, lesson.id + ' has a summary');
+    assert.ok(lesson.quiz.length >= 5, lesson.id + ' has at least five quiz questions');
+    for (const [question, choices, answer, explanation] of lesson.quiz) {
+      assert.ok(question && explanation, lesson.id + ' quiz has question and explanation');
+      assert.equal(new Set(choices).size, choices.length, lesson.id + ' quiz choices are unique: ' + question);
+      assert.ok(Number.isInteger(answer) && answer >= 0 && answer < choices.length, lesson.id + ' quiz answer index is valid: ' + question);
+    }
+  }
+});

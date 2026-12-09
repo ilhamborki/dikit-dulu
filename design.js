@@ -33,8 +33,10 @@ function percent(lesson) {
 function moduleSections(lesson) {
   return [['material-heading','Materi','Pelajari konsep utama.'],['example-heading','Contoh','Ikuti contoh langkah demi langkah.'],
     ...(lesson.pitfall ? [['pitfall-heading','Kesalahan umum','Kenali hal yang sering tertukar.']] : []),
+    ...(lesson.examples ? [['guided-heading','Soal terbimbing','Kerjakan sendiri, lalu buka pembahasan.']] : []),
     ...(lesson.audio ? [['listen-heading','Dengarkan','Putar dan ikuti contoh pelafalan.']] : []),
     ...(lesson.practice ? [['practice-heading','Coba dulu','Berlatih dengan umpan balik langsung.']] : []),
+    ...(lesson.summary ? [['summary-heading','Intinya','Ringkasan poin penting.']] : []),
     ['quiz-heading','Kuis','Cek pemahaman dan lihat pembahasan.']];
 }
 function seasonsFor(lesson) {
@@ -86,7 +88,7 @@ function openDetails(id, trigger) {
     <div class="season-bar"><h3 id="episodes-title">Episode</h3>${seasonPicker(lesson)}</div><ol class="detail-episodes" aria-labelledby="episodes-title">${episodeItems(lesson,lesson.level)}</ol></div>`;
   document.body.append(infoDialog);
   const dialog = infoDialog;
-  const close = () => closeAnimatedDialog(dialog,() => { if (trigger.isConnected) trigger.focus(); });
+  const close = () => closeAnimatedDialog(dialog,() => { if (trigger.isConnected) trigger.dataset.pointerOpen ? trigger.blur() : trigger.focus(); });
   dialog.querySelector('.detail-close').addEventListener('click',close);
   dialog.addEventListener('cancel',event => { event.preventDefault(); close(); });
   dialog.addEventListener('click',event => {
@@ -124,7 +126,7 @@ function openDetails(id, trigger) {
     if (dialog.contains(saveToast)) document.body.append(saveToast);
     dialog.remove();
     if (infoDialog === dialog) infoDialog = null;
-    if (trigger.isConnected) trigger.focus();
+    if (trigger.isConnected) trigger.dataset.pointerOpen ? trigger.blur() : trigger.focus();
   },{once:true});
   dialog.showModal();
   animateDetails(dialog,lesson);
@@ -177,6 +179,7 @@ function enhanceDesign(route,lesson) {
       });
     }
     animateHome(hero);
+    setupHeroRotation(hero);
   }
   if (lesson) {
     const article = main.querySelector('.lesson');
@@ -189,7 +192,7 @@ function enhanceDesign(route,lesson) {
     const copy = banner.lastElementChild;
     article.prepend(banner);
     copy.append(article.querySelector('.trail'),heading,saveElement(lesson.id));
-    const material = [...article.querySelectorAll('h2')].find(node => node.textContent === 'Materi singkat');
+    const material = [...article.querySelectorAll('h2')].find(node => node.textContent === 'Materi');
     if (material) { material.id = 'material-heading'; material.tabIndex = -1; }
     const pitfall = article.querySelector('aside.example');
     if (pitfall) { pitfall.id = 'pitfall-heading'; pitfall.tabIndex = -1; }
@@ -289,6 +292,91 @@ document.addEventListener('input',event => {
 });
 // Tombol keluar dari modul: ingat halaman asal dan posisi gulirnya.
 iconPaths.back = 'M15 5l-7 7 7 7';
+iconPaths.next = 'M9 5l7 7-7 7';
+const heroSlideIds = ['mandarin','inggris','matematika','fisika','biologi','kimia-ikatan'];
+let heroTimer;
+function setupHeroRotation(hero) {
+  clearInterval(heroTimer);
+  const slides = heroSlideIds.map(id => lessons.find(item => item.id === id)).filter(Boolean);
+  if (slides.length < 2) return;
+  hero.setAttribute('aria-roledescription','carousel');
+  hero.setAttribute('aria-label','Modul unggulan');
+  const copy = hero.querySelector('.feature-copy');
+  const meta = hero.querySelector('.feature-meta');
+  const title = hero.querySelector('#feature-title');
+  const text = title.nextElementSibling;
+  const start = hero.querySelector('.feature-start');
+  const info = hero.querySelector('.feature-info');
+  const chips = hero.querySelector('.hero-chips');
+  const tonePlay = hero.querySelector('.tone-play');
+  const toneText = text.innerHTML;
+  const toneChips = chips.innerHTML;
+  const glyph = document.createElement('div');
+  glyph.className = 'feature-glyph';
+  glyph.setAttribute('aria-hidden','true');
+  hero.prepend(glyph);
+  const controls = document.createElement('div');
+  controls.className = 'hero-controls';
+  controls.innerHTML = `<button type="button" class="round-action" data-hero-step="-1" aria-label="Modul unggulan sebelumnya">${lineIcon('back')}</button><div class="hero-dots">${slides.map((lesson,index) => `<button type="button" data-hero-slide="${index}" aria-label="Tampilkan ${lesson.title}"></button>`).join('')}</div><button type="button" class="round-action" data-hero-step="1" aria-label="Modul unggulan berikutnya">${lineIcon('next')}</button>`;
+  copy.append(controls);
+  let current = 0;
+  let paused = false;
+  function show(index,animate = true) {
+    current = (index + slides.length) % slides.length;
+    const lesson = slides[current];
+    const tone = lesson.id === 'mandarin';
+    meta.innerHTML = `<strong>MODUL UNGGULAN</strong> ${lesson.subject} · ${lesson.level}`;
+    title.textContent = lesson.title;
+    text.innerHTML = tone ? toneText : lesson.goal;
+    chips.innerHTML = tone ? toneChips : (lesson.audio ? ['Audio','Latihan','Kuis'] : ['Materi','Soal terbimbing','Kuis']).map(label => `<span>${label}</span>`).join('');
+    start.href = '#modul/' + lesson.id;
+    info.dataset.info = lesson.id;
+    hero.classList.toggle('hero-glyph',!tone);
+    if (!tone) {
+      const cover = coverFor(lesson);
+      glyph.textContent = cover.glyph;
+      hero.style.setProperty('--hero-tint',cover.colors[0]);
+      hero.style.setProperty('--hero-glyph',cover.colors[1]);
+      heroAudio?.pause();
+    }
+    if (tonePlay) tonePlay.hidden = !tone;
+    for (const dot of controls.querySelectorAll('[data-hero-slide]')) dot.setAttribute('aria-current',String(Number(dot.dataset.heroSlide) === current));
+    if (animate && motionAllowed()) {
+      [meta,title,text,chips].forEach((node,order) => node.animate([{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],{duration:450,delay:order*50,easing:motionEase,fill:'backwards'}));
+      (tone ? hero.querySelector('.feature-art') : glyph).animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:600,easing:motionEase});
+    }
+  }
+  function schedule() {
+    clearInterval(heroTimer);
+    if (!motionAllowed()) return;
+    heroTimer = setInterval(() => {
+      if (!hero.isConnected) { clearInterval(heroTimer); return; }
+      if (paused || document.hidden || (heroAudio && !heroAudio.paused)) return;
+      show(current + 1);
+    },8000);
+  }
+  function go(index) { show(index); schedule(); }
+  controls.addEventListener('click',event => {
+    const step = event.target.closest('[data-hero-step]');
+    const dot = event.target.closest('[data-hero-slide]');
+    if (step) go(current + Number(step.dataset.heroStep));
+    if (dot) go(Number(dot.dataset.heroSlide));
+  });
+  hero.addEventListener('pointerenter',event => { if (event.pointerType === 'mouse') paused = true; });
+  hero.addEventListener('pointerleave',() => { paused = hero.contains(document.activeElement); });
+  hero.addEventListener('focusin',() => { paused = true; });
+  hero.addEventListener('focusout',event => { if (!hero.contains(event.relatedTarget)) paused = hero.matches(':hover'); });
+  let touchX = null;
+  hero.addEventListener('touchstart',event => { touchX = event.touches[0].clientX; },{passive:true});
+  hero.addEventListener('touchend',event => {
+    if (touchX === null) return;
+    const distance = event.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(distance) > 50) go(current + (distance < 0 ? 1 : -1));
+  });
+  show(0,false);
+  schedule();
+}
 let exitRoute = 'beranda';
 let exitScroll = 0;
 let restoreScroll = null;
@@ -326,6 +414,7 @@ document.addEventListener('click',event => {
   const card = event.target.closest('a.subject-cover[data-lesson]');
   if (!card || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  card.dataset.pointerOpen = event.detail > 0 ? 'true' : '';
   openDetails(card.dataset.lesson,card);
 });
 document.addEventListener('keydown',event => {

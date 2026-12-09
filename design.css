@@ -337,3 +337,31 @@ input[type=search]#module-search{background:var(--surface-2);color:var(--text)}
   .js-motion .motion-wait{opacity:1;transform:none}
   .nav-concealed>header{transform:none}
 }
+
+/* Banner depan bergeser: beberapa modul unggulan bergantian */
+.feature-glyph{position:absolute;inset:0 0 0 40%;display:none;align-items:center;justify-content:center;padding:var(--nav-height) var(--gutter) 4rem;font-size:clamp(72px,13vw,190px);font-weight:800;line-height:1;white-space:nowrap;color:var(--hero-glyph);z-index:0;pointer-events:none}
+.feature-stage.hero-glyph{background:radial-gradient(circle at 72% 45%,var(--hero-tint),var(--hero-bg) 72%)}
+.feature-stage.hero-glyph .feature-glyph{display:flex}
+.feature-stage.hero-glyph .feature-art{display:none}
+.feature-stage{grid-template-columns:minmax(0,1fr)}
+.feature-copy{min-width:0}
+.feature-copy h1{max-width:10em;overflow-wrap:break-word}
+.hero-controls{display:flex;align-items:center;gap:.5rem;margin-top:1.25rem}
+.hero-controls .round-action{width:40px;height:40px;background:rgba(109,117,111,.35);color:var(--text);border:0}
+.hero-controls .round-action:hover{background:rgba(109,117,111,.6)}
+.hero-dots{display:flex;gap:.3rem}
+.hero-dots button{width:26px;height:24px;padding:0;border:0;border-radius:2px;cursor:pointer;background:linear-gradient(#ffffff55,#ffffff55) center/100% 4px no-repeat}
+.hero-dots button[aria-current=true]{background-image:linear-gradient(var(--accent),var(--accent))}
+@media(max-width:768px){
+  .feature-copy h1{font-size:clamp(30px,9vw,48px);max-width:none}
+  .feature-glyph{inset:var(--nav-height) 0 auto;height:126px;padding:0 var(--gutter);font-size:64px}
+  .feature-stage.hero-glyph{background:radial-gradient(circle at 50% 22%,var(--hero-tint),var(--hero-bg) 70%)}
+}
+/* Pendalaman materi: soal terbimbing dan ringkasan */
+.guided details.worked{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);margin:.6rem 0}
+.guided details.worked summary{cursor:pointer;padding:.8rem 1rem;font-weight:600;list-style-position:outside}
+.guided details.worked summary span{display:inline-block;margin-right:.5rem;padding:.1rem .45rem;border-radius:4px;background:var(--accent);color:var(--bg);font-size:12px;font-weight:750}
+.guided details.worked ol{margin:0;padding:0 1rem 1rem 2.4rem}
+.guided details.worked li{margin:.35rem 0}
+.key-points ul{margin:0;padding:1rem 1rem 1rem 2.2rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--surface-2)}
+.key-points li{margin:.35rem 0}
